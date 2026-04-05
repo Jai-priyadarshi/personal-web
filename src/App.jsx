@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+
+const BASE = import.meta.env.BASE_URL;
 import {
   Github,
   Linkedin,
@@ -25,7 +27,7 @@ const EXPERIENCES = [
     role: 'AI Research Engineer',
     company: 'Attentive.ai',
     period: 'Aug 2025 – Present',
-    logo: '/attentive.jpg',
+    logo: `${BASE}attentive.jpg`,
     bullets: [
       'Development of advanced computer vision and algorithms to automate construction take-offs and extract data from blueprints, PDFs, and SVGs.',
       'Built algorithms to automate construction take-offs from blueprints and technical PDFs, including multimodal models integrating CV with NLP, OCR post-processing pipelines, SVG graphics analysis, and vector path algorithms for detecting and associating blueprint features and tags.',
@@ -36,7 +38,7 @@ const EXPERIENCES = [
     role: 'Research Intern',
     company: 'KCDH, IIT Bombay',
     period: '2024 – 2025',
-    logo: '/kcdh.jpg',
+    logo: `${BASE}kcdh.jpg`,
     bullets: [
       'Deep learning model development for detecting ophthalmic diseases (Diabetic Retinopathy).',
     ],
@@ -46,18 +48,18 @@ const EXPERIENCES = [
     role: 'AI Engineer (Internship)',
     company: 'BluSim Tech',
     period: 'May 2024 – July 2024',
-    logo: '/blusim_logo.png',
+    logo: `${BASE}blusim_logo.png`,
     bullets: [
       'Cepstrum analysis and development of SleepNet for Medical Sleep Pose estimation.',
     ],
     tags: ['Deep Learning', 'Signal Processing', 'PyTorch'],
-    image: '/blusim_work.jpg',
+    image: `${BASE}blusim_work.jpg`,
   },
   {
     role: 'Software Design Engineer — Student Tech Team',
     company: 'Rakshak, IIT Bombay',
     period: 'Jan 2023 – Jan 2024',
-    logo: '/rakshak.gif',
+    logo: `${BASE}rakshak.gif`,
     bullets: [
       'Build computer vision models for object detection and classification for AUVSI SUAS competition.',
     ],
@@ -67,7 +69,7 @@ const EXPERIENCES = [
     role: 'Entrepreneurship in Residence',
     company: 'IDEAs, Desai Sethi Centre for Entrepreneurship',
     period: 'Jan – June 2025',
-    logo: '/ideas.png',
+    logo: `${BASE}ideas.png`,
     bullets: [
       'Build an AI-based system for early detection of diabetic retinopathy from retinal images.',
     ],
@@ -80,38 +82,38 @@ const PROJECTS = [
     title: 'Self-Driving Car in GTA San Andreas',
     desc: 'RL agent trained on pure visual input. Custom reward via pixel motion, edge detection & steering smoothness. Reward hacking led to pivoting to supervised learning with ResNet-18 — achieving stable 45–60s autonomous drives.',
     tags: ['Reinforcement Learning', 'ResNet-18', 'Computer Vision'],
-    image: '/gta1.jpg',
+    image: `${BASE}gta1.jpg`,
     featured: true,
   },
   {
     title: 'Brain Tumor Detection',
     desc: 'MobileNet with transfer learning achieving 93.72% accuracy on MRI scans. Deployed via Gradio for interactive inference.',
     tags: ['MobileNet', 'Transfer Learning', 'Medical AI'],
-    image: '/brain_tumor.png',
+    image: `${BASE}brain_tumor.png`,
   },
   {
     title: 'Conformal Time-Series Forecasting',
     desc: 'Benchmarked CF-RNN vs MQ-RNN vs DP-RNN for uncertainty estimation in sequential prediction tasks.',
     tags: ['Conformal Prediction', 'RNN', 'Uncertainty'],
-    image: '/conformal_timeseries.png',
+    image: `${BASE}conformal_timeseries.png`,
   },
   {
     title: 'Hybrid Customer Churn Prediction',
     desc: 'In-depth analysis on a telecom churn dataset. Built hybrid models combining decision trees with logistic regression and SVM — achieving strong AUC scores and optimized performance metrics.',
     tags: ['Decision Trees', 'SVM', 'Logistic Regression', 'AUC'],
-    image: '/churn.png',
+    image: `${BASE}churn.png`,
   },
   {
     title: 'SoftRank — Learning to Rank',
     desc: 'SoftRank optimization improving NDCG 0.52 → 0.56 on a document ranking benchmark.',
     tags: ['Ranking', 'Optimization'],
-    image: '/ranking.png',
+    image: `${BASE}ranking.png`,
   },
   {
     title: 'DC-GAN Image Generation',
     desc: 'Deep convolutional GAN trained from scratch for high-fidelity synthetic image generation.',
     tags: ['DC-GAN', 'Generative AI', 'PyTorch'],
-    image: '/dcgan.png',
+    image: `${BASE}dcgan.png`,
   },
 ];
 
@@ -244,14 +246,14 @@ function Hero() {
               {/* Decorative frame offset */}
               <div className="absolute -top-4 -right-4 w-full h-full rounded-3xl border-2 border-amber-200" />
               <div className="relative w-72 h-80 md:w-80 md:h-96 rounded-3xl overflow-hidden shadow-2xl">
-                <img src="/profile3.png" alt="Jaipriyadarshi"
+                <img src={`${BASE}profile3.png`} alt="Jaipriyadarshi"
                   className="w-full h-full object-cover object-top" />
               </div>
               {/* Floating tag */}
               <div className="absolute -bottom-6 -left-6 bg-white shadow-xl rounded-2xl px-5 py-4 border border-stone-100">
                 <p className="text-sm font-extrabold text-stone-900 tracking-tight">AI Research Engineer</p>
                 <div className="flex items-center gap-1.5 mt-1">
-                  <img src="/iitb_logo.png" alt="IITB" className="w-4 h-4 object-contain" />
+                  <img src={`${BASE}iitb_logo.png`} alt="IITB" className="w-4 h-4 object-contain" />
                   <p className="text-xs font-semibold text-amber-700">IIT Bombay · 2025</p>
                 </div>
               </div>
@@ -279,7 +281,7 @@ function About() {
       <div className="max-w-5xl mx-auto px-6">
         <SectionHeader eyebrow="Who I am" title="About Me" />
         <div className="inline-flex items-center gap-4 bg-amber-50 border border-amber-100 rounded-2xl px-5 py-4 mb-8">
-          <img src="/iitb_logo.png" alt="IIT Bombay" className="w-12 h-12 object-contain flex-shrink-0" />
+          <img src={`${BASE}iitb_logo.png`} alt="IIT Bombay" className="w-12 h-12 object-contain flex-shrink-0" />
           <div>
             <p className="font-bold text-stone-900 text-base">IIT Bombay <span className="text-amber-700">'25</span></p>
             <p className="text-sm text-stone-600 mt-0.5">B.Tech in Metallurgical Engineering & Materials Science</p>
@@ -367,10 +369,10 @@ function Research() {
             {/* Left — images grid */}
             <div className="grid grid-cols-2 gap-px bg-stone-200">
               {[
-                { src: '/glove3.jpg', label: 'Design Sketch' },
-                { src: '/glove2.jpg', label: 'Arduino Setup' },
-                { src: '/glove1.jpg', label: '3D CAD Model' },
-                { src: '/glove5.jpg', label: 'Smart Glove' },
+                { src: `${BASE}glove3.jpg`, label: 'Design Sketch' },
+                { src: `${BASE}glove2.jpg`, label: 'Arduino Setup' },
+                { src: `${BASE}glove1.jpg`, label: '3D CAD Model' },
+                { src: `${BASE}glove5.jpg`, label: 'Smart Glove' },
               ].map(({ src, label }) => (
                 <div key={label} className="relative overflow-hidden aspect-square bg-stone-100 group">
                   <img src={src} alt={label}
