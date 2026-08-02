@@ -20,7 +20,7 @@ import {
 
 // ─── DATA ────────────────────────────────────────────────────────────────────
 
-const NAV_LINKS = ['About', 'Experience', 'Research', 'Projects', 'Contact'];
+const NAV_LINKS = ['Building', 'About', 'Experience', 'Research', 'Projects', 'Contact'];
 
 const EXPERIENCES = [
   {
@@ -145,44 +145,60 @@ function Navbar({ menuOpen, setMenuOpen }) {
     return () => window.removeEventListener('scroll', fn);
   }, []);
 
+  // Over the hero the bar sits on a half-dark backdrop, so near-black type would
+  // vanish on the left. Go solid dark there; swap to cream once past the hero.
+  const dark = !scrolled;
+
   return (
     <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-      scrolled ? 'bg-[#FEFCF8]/95 backdrop-blur-md shadow-sm border-b border-stone-200/60' : 'bg-transparent'
+      dark ? 'bg-[#111317]' : 'bg-[#FEFCF8]/95 backdrop-blur-md shadow-sm border-b border-stone-200/60'
     }`}>
       <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-        <a href="#hero" className="font-bold text-stone-900 text-lg tracking-tight hover:text-amber-700 transition-colors">
+        <a href="#hero" className={`font-bold text-lg tracking-tight transition-colors ${
+          dark ? 'text-white hover:text-amber-400' : 'text-stone-900 hover:text-amber-700'
+        }`}>
           JP
         </a>
 
-        <div className="hidden md:flex items-center gap-8">
+        <div className="hidden md:flex items-center gap-5 lg:gap-7">
           {NAV_LINKS.map(link => (
             <a key={link} href={`#${link.toLowerCase()}`}
-              className="text-stone-500 hover:text-stone-900 text-sm font-medium transition-colors">
+              className={`text-sm font-medium transition-colors ${
+                dark ? 'text-stone-300 hover:text-white' : 'text-stone-500 hover:text-stone-900'
+              }`}>
               {link}
             </a>
           ))}
         </div>
 
         <div className="flex items-center gap-4">
-          <a href="https://github.com/Jai-priyadarshi" target="_blank" rel="noopener noreferrer"
-            className="text-stone-400 hover:text-stone-700 transition-colors"><Github size={17} /></a>
-          <a href="https://www.linkedin.com/in/jai-priyadarshi-b78867223/" target="_blank" rel="noopener noreferrer"
-            className="text-stone-400 hover:text-stone-700 transition-colors"><Linkedin size={17} /></a>
+          <a href="https://github.com/Jai-priyadarshi" target="_blank" rel="noopener noreferrer" aria-label="GitHub"
+            className={`transition-colors ${dark ? 'text-stone-400 hover:text-white' : 'text-stone-400 hover:text-stone-700'}`}><Github size={17} /></a>
+          <a href="https://www.linkedin.com/in/jai-priyadarshi-b78867223/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"
+            className={`transition-colors ${dark ? 'text-stone-400 hover:text-white' : 'text-stone-400 hover:text-stone-700'}`}><Linkedin size={17} /></a>
           <a href="mailto:jai98834@gmail.com"
-            className="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-amber-800 bg-amber-100 hover:bg-amber-200 transition-colors px-4 py-2 rounded-full">
+            className={`hidden md:inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-full transition-colors ${
+              dark ? 'text-stone-900 bg-amber-400 hover:bg-amber-300' : 'text-amber-800 bg-amber-100 hover:bg-amber-200'
+            }`}>
             <Mail size={12} /> Get in touch
           </a>
-          <button className="md:hidden text-stone-500 hover:text-stone-900" onClick={() => setMenuOpen(!menuOpen)}>
+          <button aria-label="Toggle menu"
+            className={`md:hidden transition-colors ${dark ? 'text-stone-300 hover:text-white' : 'text-stone-500 hover:text-stone-900'}`}
+            onClick={() => setMenuOpen(!menuOpen)}>
             {menuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
         </div>
       </div>
 
       {menuOpen && (
-        <div className="md:hidden bg-[#FEFCF8] border-t border-stone-100 px-6 py-5 flex flex-col gap-4">
+        <div className={`md:hidden px-6 py-5 flex flex-col gap-4 ${
+          dark ? 'bg-[#111317] border-t border-white/10' : 'bg-[#FEFCF8] border-t border-stone-100'
+        }`}>
           {NAV_LINKS.map(link => (
             <a key={link} href={`#${link.toLowerCase()}`} onClick={() => setMenuOpen(false)}
-              className="text-stone-600 hover:text-stone-900 text-sm font-medium py-1">{link}</a>
+              className={`text-sm font-medium py-1 transition-colors ${
+                dark ? 'text-stone-300 hover:text-white' : 'text-stone-600 hover:text-stone-900'
+              }`}>{link}</a>
           ))}
         </div>
       )}
@@ -192,398 +208,551 @@ function Navbar({ menuOpen, setMenuOpen }) {
 
 function Hero() {
   return (
-    <section id="hero" className="min-h-screen bg-[#FEFCF8] flex flex-col justify-center pt-16 overflow-hidden relative">
-      {/* Subtle top-right decoration */}
-      <div className="absolute top-0 right-0 w-[40vw] h-[60vh] bg-amber-50 rounded-bl-[80px] -z-0" />
-      <div className="absolute bottom-0 left-0 w-64 h-64 bg-stone-100 rounded-tr-[60px] -z-0" />
+    <section
+      id="hero"
+      className="relative min-h-screen overflow-hidden pt-16 flex flex-col"
+    >
+      {/* ---- Split backdrop: dark left, cream right (lg+) ------------------- */}
+      {/* Two flanking columns need ~1024px to clear the portrait — below that the
+          copy stacks, so a vertical split would slice every paragraph in half.
+          Go solid dark under lg and light the type accordingly. */}
+      <div className="absolute inset-0 bg-[#111317] lg:hidden" aria-hidden="true" />
+      <div className="absolute inset-0 hidden lg:grid grid-cols-2" aria-hidden="true">
+        <div className="bg-[#111317]" />
+        <div className="bg-[#FEFCF8]" />
+      </div>
+      {/* hairline down the seam */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 hidden lg:block bg-gradient-to-b from-transparent via-stone-400/30 to-transparent"
+      />
 
-      <div className="relative z-10 max-w-6xl mx-auto px-6 w-full">
-        <div className="grid md:grid-cols-2 gap-16 items-center min-h-[80vh]">
-          {/* Left — text */}
-          <div>
-            <h1 className="text-6xl md:text-7xl font-extrabold text-stone-900 leading-[1.05] tracking-tight">
-              Jai
-              <br />
-              <span className="text-amber-700">priyadarshi</span>
-            </h1>
+      {/* ---- The face ------------------------------------------------------ */}
+      {/* under lg: normal flow above the copy · lg+: bleeds off the bottom */}
+      <div className="relative z-[1] mt-1 flex justify-center pointer-events-none lg:absolute lg:inset-x-0 lg:bottom-[6vh] lg:mt-0">
+        <div className="relative hero-face-mask hero-rise h-[30vh] sm:h-[34vh] lg:h-[62vh] xl:h-[76vh] aspect-[1100/1338]">
+          {/* right half — as shot */}
+          <img
+            src={`${BASE}hero-face.webp`}
+            alt="Jai Priyadarshi"
+            className="absolute inset-0 h-full w-full object-cover hero-clip-right"
+          />
+          {/* left half — same pixels, driven into shadow */}
+          <img
+            src={`${BASE}hero-face.webp`}
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 h-full w-full object-cover hero-clip-left
+                       [filter:brightness(0.52)_contrast(1.3)]"
+          />
+          {/* deepen the shadow side so it settles into the dark panel */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 hero-clip-left bg-[#111317]/45"
+          />
+        </div>
+      </div>
 
-            <div className="mt-5 flex items-center gap-2 text-stone-500 text-sm">
-              <MapPin size={13} />
-              <span>IIT Bombay · AI Research Engineer</span>
-            </div>
+      {/* ---- Name plate — above the hairline, so it never fights the face --- */}
+      <div className="relative z-10 pt-7 md:pt-9 px-6">
+        <div className="flex flex-col items-center gap-2">
+          {/* two stacked copies, each clipped to its half — the block is centred,
+              so its 50% lands on the same seam the face is split on */}
+          <h1 className="relative inline-block text-sm lg:text-base font-extrabold uppercase tracking-[0.32em] leading-none">
+            <span className="text-white">Jai Priyadarshi</span>
+            {/* the dark half only exists where the cream panel does — lg+ */}
+            <span aria-hidden="true" className="absolute inset-0 hidden lg:block text-stone-900 hero-clip-right">
+              Jai Priyadarshi
+            </span>
+          </h1>
+          <p className="flex items-center gap-1.5 text-[11px] md:text-xs text-stone-400 tracking-wide">
+            <MapPin size={11} className="text-amber-500" />
+            IIT Bombay · Founder, GeoLayer
+          </p>
+        </div>
+      </div>
 
-            <p className="mt-6 text-stone-600 text-lg leading-relaxed max-w-md">
-              Building intelligent systems at the intersection of research and engineering.
-              When not fixing shape mismatch errors in PyTorch — playing squash or travelling.
+      {/* ---- Flanking copy -------------------------------------------------- */}
+      <div className="relative z-10 flex-1 flex items-center">
+        <div className="w-full max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-y-10 lg:gap-x-8">
+          {/* FOUNDER — dark side */}
+          <div className="lg:pr-[8vw] xl:pr-[14vw] text-center lg:text-left">
+            <h2 className="text-5xl xl:text-7xl font-extrabold tracking-tight text-white leading-none">
+              F<span className="text-amber-400">o</span>under
+            </h2>
+            <p className="mt-5 text-stone-300/90 leading-relaxed text-sm lg:text-base max-w-xs mx-auto lg:mx-0">
+              Building <span className="font-semibold text-white">GeoLayer</span> —
+              Palantir for sub-surface intelligence.
             </p>
-
-            <div className="mt-10 flex flex-wrap items-center gap-3">
-              <a href="#projects"
-                className="inline-flex items-center gap-2 bg-stone-900 text-white text-sm font-semibold px-6 py-3 rounded-full hover:bg-amber-800 transition-colors group">
-                View my work <ArrowRight size={15} className="group-hover:translate-x-0.5 transition-transform" />
-              </a>
-              <a href="mailto:jai98834@gmail.com"
-                className="inline-flex items-center gap-2 border border-stone-200 text-stone-700 text-sm font-semibold px-6 py-3 rounded-full hover:border-stone-400 transition-colors">
-                <Mail size={15} /> Contact
-              </a>
-            </div>
-
-            <div className="mt-10 flex items-center gap-6">
-              <a href="https://github.com/Jai-priyadarshi" target="_blank" rel="noopener noreferrer"
-                className="flex items-center gap-2 text-stone-400 hover:text-stone-700 transition-colors text-sm">
-                <Github size={16} /> GitHub
-              </a>
-              <a href="https://www.linkedin.com/in/jai-priyadarshi-b78867223/" target="_blank" rel="noopener noreferrer"
-                className="flex items-center gap-2 text-stone-400 hover:text-stone-700 transition-colors text-sm">
-                <Linkedin size={16} /> LinkedIn
-              </a>
-            </div>
+            <a
+              href="#building"
+              className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-white/90
+                         border border-white/25 rounded-full px-5 py-2.5
+                         hover:bg-white hover:text-stone-900 transition-colors group"
+            >
+              What I'm building
+              <ArrowRight size={15} className="group-hover:translate-x-0.5 transition-transform" />
+            </a>
           </div>
 
-          {/* Right — profile image */}
-          <div className="flex justify-center md:justify-end">
-            <div className="relative">
-              {/* Decorative frame offset */}
-              <div className="absolute -top-4 -right-4 w-full h-full rounded-3xl border-2 border-amber-200" />
-              <div className="relative w-72 h-80 md:w-80 md:h-96 rounded-3xl overflow-hidden shadow-2xl">
-                <img src={`${BASE}profile3.png`} alt="Jaipriyadarshi"
-                  className="w-full h-full object-cover object-top" />
-              </div>
-              {/* Floating tag */}
-              <div className="absolute -bottom-6 -left-6 bg-white shadow-xl rounded-2xl px-5 py-4 border border-stone-100">
-                <p className="text-sm font-extrabold text-stone-900 tracking-tight">AI Research Engineer</p>
-                <div className="flex items-center gap-1.5 mt-1">
-                  <img src={`${BASE}iitb_logo.png`} alt="IITB" className="w-4 h-4 object-contain" />
-                  <p className="text-xs font-semibold text-amber-700">IIT Bombay · 2025</p>
-                </div>
-              </div>
-            </div>
+          {/* RESEARCHER — light side on lg+, dark-surface below */}
+          <div className="lg:pl-[8vw] xl:pl-[14vw] text-center lg:text-right">
+            <h2 className="text-4xl sm:text-5xl xl:text-6xl font-extrabold tracking-tight text-white lg:text-stone-900 leading-none whitespace-nowrap">
+              <span className="text-amber-500 lg:text-amber-600">&lt;</span>Researcher<span className="text-amber-500 lg:text-amber-600">&nbsp;/&gt;</span>
+            </h2>
+            <p className="mt-5 text-stone-300/90 lg:text-stone-600 leading-relaxed text-sm lg:text-base max-w-xs mx-auto lg:ml-auto lg:mr-0">
+              Building computer vision models and LLM systems for
+              construction tech &amp; healthtech.
+            </p>
+            <a
+              href="#research"
+              className="mt-7 inline-flex items-center gap-2 text-sm font-semibold
+                         text-stone-900 bg-white hover:bg-amber-400
+                         lg:text-white lg:bg-stone-900 lg:hover:bg-amber-700
+                         rounded-full px-5 py-2.5 transition-colors group"
+            >
+              Read the research
+              <ArrowRight size={15} className="group-hover:translate-x-0.5 transition-transform" />
+            </a>
           </div>
         </div>
+      </div>
+
+      {/* ---- Footer rail — pushed into the corners, clear of the portrait --- */}
+      <div className="relative z-10 pb-7 md:pb-9 px-6 md:px-10 flex items-end justify-between">
+        <div className="flex items-center gap-5">
+          <a href="https://github.com/Jai-priyadarshi" target="_blank" rel="noopener noreferrer"
+            aria-label="GitHub" className="text-stone-500 hover:text-amber-400 transition-colors">
+            <Github size={18} />
+          </a>
+          <a href="https://www.linkedin.com/in/jai-priyadarshi-b78867223/" target="_blank" rel="noopener noreferrer"
+            aria-label="LinkedIn" className="text-stone-500 hover:text-amber-400 transition-colors">
+            <Linkedin size={18} />
+          </a>
+          <a href="mailto:jai98834@gmail.com" aria-label="Email"
+            className="text-stone-500 hover:text-amber-400 transition-colors">
+            <Mail size={18} />
+          </a>
+        </div>
+
+        <a href="#about"
+          className="hidden sm:flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em]
+                     text-stone-500 hover:text-white lg:hover:text-stone-800 transition-colors">
+          Scroll
+          <span className="block w-8 h-px bg-stone-400" />
+        </a>
       </div>
     </section>
   );
 }
 
-function SectionHeader({ eyebrow, title }) {
+// ─── DESIGN SYSTEM ───────────────────────────────────────────────────────────
+// The hero is a hard split: #111317 against #FEFCF8, amber accent, extrabold
+// display type, hairline rules. Every section below alternates between those two
+// surfaces so the split reads as the spine of the whole page.
+
+const TONE = {
+  dark: {
+    surface: 'bg-[#111317]',
+    eyebrow: 'text-amber-400',
+    title:   'text-white',
+    body:    'text-stone-400',
+    strong:  'text-stone-100',
+    rule:    'border-white/10',
+    hover:   'hover:bg-white/[0.03]',
+    chip:    'border-white/15 text-stone-300',
+    accent:  'text-amber-400',
+    mono:    'text-stone-500',
+  },
+  light: {
+    surface: 'bg-[#FEFCF8]',
+    eyebrow: 'text-amber-600',
+    title:   'text-stone-900',
+    body:    'text-stone-600',
+    strong:  'text-stone-900',
+    rule:    'border-stone-200',
+    hover:   'hover:bg-stone-900/[0.02]',
+    chip:    'border-stone-300 text-stone-600',
+    accent:  'text-amber-600',
+    mono:    'text-stone-400',
+  },
+};
+
+function Section({ id, tone = 'light', className = '', children }) {
   return (
-    <div className="mb-14">
-      <span className="inline-block text-xs font-bold uppercase tracking-widest text-amber-700 mb-3">{eyebrow}</span>
-      <h2 className="text-3xl md:text-4xl font-bold text-stone-900">{title}</h2>
-      <div className="mt-3 w-8 h-[3px] bg-amber-400 rounded-full" />
+    <section id={id} className={`${TONE[tone].surface} py-24 md:py-32 ${className}`}>
+      <div className="max-w-6xl mx-auto px-6">{children}</div>
+    </section>
+  );
+}
+
+function SectionHeader({ index, eyebrow, title, tone = 'light', lead }) {
+  const t = TONE[tone];
+  return (
+    <div className={`border-t ${t.rule} pt-6 mb-14 md:mb-20`}>
+      <div className="flex items-baseline gap-4">
+        <span className={`font-mono text-xs ${t.accent}`}>{index}</span>
+        <span className={`text-[11px] font-bold uppercase tracking-[0.28em] ${t.eyebrow}`}>{eyebrow}</span>
+      </div>
+      <h2 className={`mt-5 text-4xl md:text-6xl font-extrabold tracking-tight leading-[0.95] ${t.title}`}>
+        {title}
+      </h2>
+      {lead && <p className={`mt-6 max-w-xl text-base md:text-lg leading-relaxed ${t.body}`}>{lead}</p>}
     </div>
   );
 }
 
-function About() {
+function Chip({ children, tone = 'light' }) {
   return (
-    <section id="about" className="py-28 bg-white">
-      <div className="max-w-5xl mx-auto px-6">
-        <SectionHeader eyebrow="Who I am" title="About Me" />
-        <div className="inline-flex items-center gap-4 bg-amber-50 border border-amber-100 rounded-2xl px-5 py-4 mb-8">
-          <img src={`${BASE}iitb_logo.png`} alt="IIT Bombay" className="w-12 h-12 object-contain flex-shrink-0" />
-          <div>
-            <p className="font-bold text-stone-900 text-base">IIT Bombay <span className="text-amber-700">'25</span></p>
-            <p className="text-sm text-stone-600 mt-0.5">B.Tech in Metallurgical Engineering & Materials Science</p>
-            <p className="text-sm text-stone-500">Minor in Artificial Intelligence & Data Science</p>
+    <span className={`text-[11px] font-medium border px-2.5 py-1 rounded-full ${TONE[tone].chip}`}>
+      {children}
+    </span>
+  );
+}
+
+function Building() {
+  const t = TONE.dark;
+  return (
+    <Section id="building" tone="dark">
+      <SectionHeader
+        index="01"
+        eyebrow="What I'm building"
+        title={<>Geo<span className="text-amber-400">Layer</span></>}
+        tone="dark"
+        lead="Palantir for sub-surface intelligence — turning decades of geotechnical paperwork into a queryable model of the ground beneath a site."
+      />
+
+      <div className="grid lg:grid-cols-12 gap-10 lg:gap-16">
+        <div className="lg:col-span-7 space-y-5">
+          <p className={`text-lg md:text-xl leading-relaxed ${t.strong}`}>
+            Every site investigation ends the same way: a PDF of borehole logs that
+            nobody can query. GeoLayer reads those logs, structures what's in them,
+            and makes the result usable — as data, not paper.
+          </p>
+          <p className={`leading-relaxed ${t.body}`}>
+            Vision models and LLMs do the extraction; the platform handles the
+            engineering around them — corrections, exports to the formats the
+            industry already runs on, and a field app for capturing new data at
+            the drill rig.
+          </p>
+          <div className="pt-2 flex flex-wrap gap-2">
+            {['Computer Vision', 'LLM Extraction', 'Geotechnical', 'Django', 'React', 'AWS'].map(x => (
+              <Chip key={x} tone="dark">{x}</Chip>
+            ))}
           </div>
         </div>
-        <div className="max-w-2xl space-y-4 text-stone-600 leading-relaxed">
-            <p>
-              Passionate about entrepreneurship and translating deep-tech research into
-              real-world solutions. My work spans computer vision, multimodal AI,
-              reinforcement learning, and signal processing — always with an eye on
-              practical deployment and measurable impact.
-            </p>
-            <p>
-              Currently building CV systems for the construction industry at{' '}
-              <span className="font-semibold text-amber-700">Attentive.ai</span>,
-              parsing blueprints and technical drawings using multimodal AI pipelines.
-            </p>
-            <div className="flex items-center gap-2 mt-2">
-              <span className="text-amber-500">🏆</span>
-              <p className="text-stone-600 text-sm">
-                <span className="font-semibold text-stone-800">All India Rank 5</span> — Sarvgyan National Scholarship Test (SNST)
-              </p>
+
+        <div className="lg:col-span-5">
+          <div className={`border-t ${t.rule}`}>
+            {[
+              { k: 'Extraction', v: 'Borehole logs and site reports → structured records' },
+              { k: 'Corrections', v: 'Standards-based processing applied to raw field data' },
+              { k: 'Export',     v: 'Out to the formats engineers already work in' },
+              { k: 'Field app',  v: 'Capture at the rig, synced back to the platform' },
+            ].map(({ k, v }) => (
+              <div key={k} className={`border-b ${t.rule} py-5`}>
+                <p className={`text-[11px] font-bold uppercase tracking-[0.2em] ${t.accent}`}>{k}</p>
+                <p className={`mt-2 text-sm leading-relaxed ${t.body}`}>{v}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </Section>
+  );
+}
+
+function About() {
+  const t = TONE.light;
+  return (
+    <Section id="about" tone="light">
+      <SectionHeader index="02" eyebrow="Who I am" title="About" tone="light" />
+
+      <div className="grid lg:grid-cols-12 gap-10 lg:gap-16">
+        <div className="lg:col-span-7 space-y-6">
+          <p className={`text-xl md:text-2xl leading-snug font-medium ${t.strong}`}>
+            I build deep-tech that has to survive contact with the real world —
+            computer vision and LLM systems for construction tech and healthtech.
+          </p>
+          <p className={`leading-relaxed ${t.body}`}>
+            My work spans computer vision, multimodal AI, reinforcement learning and
+            signal processing, always with an eye on deployment and measurable impact.
+            Currently building CV systems for the construction industry at{' '}
+            <span className={`font-semibold ${t.accent}`}>Attentive.ai</span> — parsing
+            blueprints and technical drawings through multimodal pipelines.
+          </p>
+        </div>
+
+        <div className="lg:col-span-5">
+          <div className={`border-t ${t.rule} pt-6`}>
+            <div className="flex items-start gap-4">
+              <img src={`${BASE}iitb_logo.png`} alt="IIT Bombay" className="w-11 h-11 object-contain flex-shrink-0" />
+              <div>
+                <p className={`font-bold ${t.strong}`}>IIT Bombay <span className={t.accent}>'25</span></p>
+                <p className={`text-sm mt-1 ${t.body}`}>B.Tech, Metallurgical Engineering &amp; Materials Science</p>
+                <p className={`text-sm ${t.mono}`}>Minor in Artificial Intelligence &amp; Data Science</p>
+              </div>
             </div>
           </div>
+
+          <div className={`border-t ${t.rule} mt-6 pt-6`}>
+            <p className={`text-[11px] font-bold uppercase tracking-[0.2em] ${t.eyebrow}`}>Recognition</p>
+            <p className={`mt-3 text-sm ${t.body}`}>
+              <span className={`font-semibold ${t.strong}`}>All India Rank 5</span> — Sarvgyan
+              National Scholarship Test
+            </p>
+          </div>
+
+          <div className={`border-t ${t.rule} mt-6 pt-6`}>
+            <p className={`text-[11px] font-bold uppercase tracking-[0.2em] ${t.eyebrow}`}>Stack</p>
+            <div className="mt-4 space-y-3">
+              {Object.entries(SKILLS).map(([group, items]) => (
+                <div key={group}>
+                  <p className={`font-mono text-[10px] uppercase tracking-wider ${t.mono}`}>{group}</p>
+                  <p className={`mt-1 text-sm ${t.body}`}>{items.join(' · ')}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
-    </section>
+    </Section>
   );
 }
 
 function Experience() {
+  const t = TONE.dark;
   return (
-    <section id="experience" className="py-28 bg-[#FEFCF8]">
-      <div className="max-w-5xl mx-auto px-6">
-        <SectionHeader eyebrow="Career" title="Experience" />
-        <div className="space-y-4">
-          {EXPERIENCES.map((exp, i) => (
-            <div key={i} className="bg-white border border-stone-100 rounded-2xl p-6 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 rounded-xl bg-stone-50 border border-stone-100 overflow-hidden flex-shrink-0 flex items-center justify-center">
-                  <img src={exp.logo} alt={exp.company} className="w-10 h-10 object-contain" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div>
-                      <h3 className="font-semibold text-stone-900">{exp.role}</h3>
-                      <p className="text-sm text-amber-700 font-medium mt-0.5">{exp.company}</p>
-                    </div>
-                    <span className="flex items-center gap-1.5 text-xs text-stone-400 bg-stone-50 border border-stone-100 px-3 py-1 rounded-full whitespace-nowrap">
-                      <Calendar size={11} /> {exp.period}
-                    </span>
-                  </div>
-                  <ul className="mt-3 space-y-1.5">
-                    {exp.bullets.map((b, j) => (
-                      <li key={j} className="text-sm text-stone-500 flex gap-2">
-                        <span className="text-amber-400 mt-1 flex-shrink-0">▸</span>
-                        <span>{b}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {exp.tags.map(t => (
-                      <span key={t} className="text-xs bg-amber-50 text-amber-800 border border-amber-100 px-2.5 py-1 rounded-lg font-medium">
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-                </div>
+    <Section id="experience" tone="dark">
+      <SectionHeader index="03" eyebrow="Career" title="Experience" tone="dark" />
+
+      <div className={`border-t ${t.rule}`}>
+        {EXPERIENCES.map((exp, i) => (
+          <div
+            key={i}
+            className={`grid lg:grid-cols-12 gap-4 lg:gap-10 py-9 border-b ${t.rule} ${t.hover} transition-colors -mx-4 px-4`}
+          >
+            {/* rail — when + where */}
+            <div className="lg:col-span-4">
+              <p className={`font-mono text-xs ${t.accent} flex items-center gap-2`}>
+                <Calendar size={11} /> {exp.period}
+              </p>
+              <div className="mt-3 flex items-center gap-3">
+                <span className="w-8 h-8 rounded bg-white/95 flex items-center justify-center flex-shrink-0 overflow-hidden">
+                  <img src={exp.logo} alt="" className="w-6 h-6 object-contain" />
+                </span>
+                <p className={`text-sm font-medium ${t.strong}`}>{exp.company}</p>
               </div>
             </div>
-          ))}
-        </div>
+
+            {/* what */}
+            <div className="lg:col-span-8">
+              <h3 className={`text-xl md:text-2xl font-bold tracking-tight ${t.title}`}>{exp.role}</h3>
+              <ul className="mt-3 space-y-2">
+                {exp.bullets.map((b, j) => (
+                  <li key={j} className={`text-sm leading-relaxed flex gap-3 ${t.body}`}>
+                    <span className={`${t.accent} flex-shrink-0`}>—</span>
+                    <span>{b}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-5 flex flex-wrap gap-2">
+                {exp.tags.map(x => <Chip key={x} tone="dark">{x}</Chip>)}
+              </div>
+            </div>
+          </div>
+        ))}
       </div>
-    </section>
+    </Section>
   );
 }
 
 function Research() {
+  const t = TONE.light;
   return (
-    <section id="research" className="py-28 bg-white">
-      <div className="max-w-5xl mx-auto px-6">
-        <SectionHeader eyebrow="Academic Work" title="Research" />
-        <div className="bg-stone-50 border border-stone-100 rounded-3xl overflow-hidden">
-          <div className="grid md:grid-cols-2">
-            {/* Left — images grid */}
-            <div className="grid grid-cols-2 gap-px bg-stone-200">
-              {[
-                { src: `${BASE}glove3.jpg`, label: 'Design Sketch' },
-                { src: `${BASE}glove2.jpg`, label: 'Arduino Setup' },
-                { src: `${BASE}glove1.jpg`, label: '3D CAD Model' },
-                { src: `${BASE}glove5.jpg`, label: 'Smart Glove' },
-              ].map(({ src, label }) => (
-                <div key={label} className="relative overflow-hidden aspect-square bg-stone-100 group">
-                  <img src={src} alt={label}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300" />
-                  <span className="absolute bottom-2 left-2 text-[10px] font-semibold text-white/80 bg-black/30 px-2 py-0.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
-                    {label}
-                  </span>
-                </div>
-              ))}
-            </div>
+    <Section id="research" tone="light">
+      <SectionHeader index="04" eyebrow="Academic work" title="Research" tone="light" />
 
-            {/* Right — details */}
-            <div className="p-8 md:p-10 flex flex-col justify-center">
-              <span className="inline-block text-xs font-bold uppercase tracking-widest text-amber-700 bg-amber-100 px-3 py-1 rounded-full mb-5 w-fit">
-                R&D Project
-              </span>
-              <h3 className="text-2xl font-bold text-stone-900 leading-snug">
-                Smart Gloves for Sign Language Recognition
-              </h3>
-              <p className="mt-3 text-stone-500 leading-relaxed text-sm">
-                Assistive wearable system enabling real-time sign language recognition
-                using PVDF piezoelectric sensors and a hybrid deep learning model.
-              </p>
+      <div className="grid lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+        {/* plates */}
+        <div className="lg:col-span-6 grid grid-cols-2 gap-2">
+          {[
+            { src: `${BASE}glove3.jpg`, label: 'Design sketch' },
+            { src: `${BASE}glove2.jpg`, label: 'Arduino setup' },
+            { src: `${BASE}glove1.jpg`, label: '3D CAD model' },
+            { src: `${BASE}glove5.jpg`, label: 'Smart glove' },
+          ].map(({ src, label }) => (
+            <figure key={label} className="relative overflow-hidden aspect-square bg-stone-100 group">
+              <img src={src} alt={label}
+                className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-[1.04] transition-all duration-500" />
+              <figcaption className="absolute inset-x-0 bottom-0 p-2 text-[10px] font-semibold uppercase tracking-wider text-white bg-gradient-to-t from-black/70 to-transparent pt-8">
+                {label}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
 
-              <div className="mt-6 space-y-3">
-                {[
-                  { label: 'Sensor',      detail: 'PVDF piezoelectric for gesture capture' },
-                  { label: 'Hardware',    detail: 'Arduino real-time signal acquisition' },
-                  { label: 'Processing',  detail: 'Moving window signal analysis' },
-                  { label: 'Model',       detail: 'Hybrid LSTM + Transformer' },
-                ].map(({ label, detail }) => (
-                  <div key={label} className="flex gap-3 items-start">
-                    <span className="text-xs font-bold uppercase tracking-wider text-amber-600 w-20 flex-shrink-0 pt-0.5">
-                      {label}
-                    </span>
-                    <span className="text-sm text-stone-500">{detail}</span>
-                  </div>
-                ))}
+        {/* spec */}
+        <div className="lg:col-span-6">
+          <p className={`text-[11px] font-bold uppercase tracking-[0.28em] ${t.eyebrow}`}>R&amp;D project</p>
+          <h3 className={`mt-4 text-2xl md:text-3xl font-extrabold tracking-tight leading-tight ${t.title}`}>
+            Smart Gloves for Sign Language Recognition
+          </h3>
+          <p className={`mt-4 leading-relaxed ${t.body}`}>
+            Assistive wearable enabling real-time sign language recognition using PVDF
+            piezoelectric sensors and a hybrid deep learning model.
+          </p>
+
+          <div className={`mt-8 border-t ${t.rule}`}>
+            {[
+              { label: 'Sensor',     detail: 'PVDF piezoelectric for gesture capture' },
+              { label: 'Hardware',   detail: 'Arduino real-time signal acquisition' },
+              { label: 'Processing', detail: 'Moving-window signal analysis' },
+              { label: 'Model',      detail: 'Hybrid LSTM + Transformer' },
+            ].map(({ label, detail }) => (
+              <div key={label} className={`flex gap-5 py-3.5 border-b ${t.rule}`}>
+                <span className={`font-mono text-[10px] uppercase tracking-wider w-24 flex-shrink-0 pt-1 ${t.accent}`}>
+                  {label}
+                </span>
+                <span className={`text-sm ${t.body}`}>{detail}</span>
               </div>
+            ))}
+          </div>
 
-              <div className="mt-6 flex flex-wrap gap-2">
-                {['PVDF Sensors', 'LSTM', 'Transformer', 'Arduino', 'Signal Processing'].map(t => (
-                  <span key={t} className="text-xs bg-amber-50 text-amber-800 border border-amber-100 px-2.5 py-1 rounded-lg">
-                    {t}
-                  </span>
-                ))}
-              </div>
-            </div>
+          <div className="mt-6 flex flex-wrap gap-2">
+            {['PVDF Sensors', 'LSTM', 'Transformer', 'Arduino', 'Signal Processing'].map(x => (
+              <Chip key={x} tone="light">{x}</Chip>
+            ))}
           </div>
         </div>
       </div>
-    </section>
+    </Section>
   );
 }
 
 function Projects() {
+  const t = TONE.dark;
   const [featured, ...rest] = PROJECTS;
   return (
-    <section id="projects" className="py-28 bg-[#FEFCF8]">
-      <div className="max-w-5xl mx-auto px-6">
-        <SectionHeader eyebrow="What I've built" title="Projects" />
+    <Section id="projects" tone="dark">
+      <SectionHeader index="05" eyebrow="Selected work" title="Projects" tone="dark" />
 
-        {/* Featured project */}
-        <div className="bg-white border border-stone-100 rounded-3xl overflow-hidden mb-5 hover:shadow-md transition-shadow duration-200">
-          <div className="grid md:grid-cols-2">
-            <div className="aspect-video md:aspect-auto overflow-hidden">
-              <img src={featured.image} alt={featured.title}
-                className="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
-            </div>
-            <div className="p-8 flex flex-col justify-center">
-              <span className="text-xs font-bold uppercase tracking-widest text-amber-600 mb-3">Featured</span>
-              <h3 className="text-xl font-bold text-stone-900 leading-snug">{featured.title}</h3>
-              <p className="mt-3 text-stone-500 text-sm leading-relaxed">{featured.desc}</p>
-              <div className="mt-5 flex flex-wrap gap-2">
-                {featured.tags.map(t => (
-                  <span key={t} className="text-xs bg-stone-100 text-stone-600 px-2.5 py-1 rounded-lg font-medium">
-                    {t}
-                  </span>
-                ))}
-              </div>
-            </div>
+      {/* featured */}
+      <div className={`border-t ${t.rule} pt-8 mb-16 grid lg:grid-cols-12 gap-8 lg:gap-14 items-center`}>
+        <div className="lg:col-span-7 overflow-hidden group">
+          <img src={featured.image} alt={featured.title}
+            className="w-full aspect-video object-cover grayscale group-hover:grayscale-0 transition-all duration-700" />
+        </div>
+        <div className="lg:col-span-5">
+          <p className={`text-[11px] font-bold uppercase tracking-[0.28em] ${t.eyebrow}`}>Featured</p>
+          <h3 className={`mt-4 text-2xl md:text-3xl font-extrabold tracking-tight leading-tight ${t.title}`}>
+            {featured.title}
+          </h3>
+          <p className={`mt-4 text-sm leading-relaxed ${t.body}`}>{featured.desc}</p>
+          <div className="mt-5 flex flex-wrap gap-2">
+            {featured.tags.map(x => <Chip key={x} tone="dark">{x}</Chip>)}
           </div>
         </div>
-
-        {/* Grid of remaining projects */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {rest.map(p => (
-            <div key={p.title}
-              className="bg-white border border-stone-100 rounded-2xl p-6 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col">
-              {p.image ? (
-                <div className="rounded-xl overflow-hidden aspect-video mb-4">
-                  <img src={p.image} alt={p.title} className="w-full h-full object-cover" />
-                </div>
-              ) : (
-                <div className="w-9 h-9 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center text-amber-600 mb-4 flex-shrink-0">
-                  {p.icon}
-                </div>
-              )}
-              <h3 className="font-semibold text-stone-900 text-sm leading-snug">{p.title}</h3>
-              <p className="mt-2 text-xs text-stone-400 leading-relaxed flex-1">{p.desc}</p>
-              <div className="mt-4 flex flex-wrap gap-1.5">
-                {p.tags.map(t => (
-                  <span key={t} className="text-xs bg-stone-50 text-stone-500 border border-stone-100 px-2 py-0.5 rounded-md">
-                    {t}
-                  </span>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
       </div>
-    </section>
+
+      {/* the rest */}
+      <div className={`grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-10 border-t ${t.rule} pt-10`}>
+        {rest.map((p, i) => (
+          <article key={p.title} className="group flex flex-col">
+            {p.image ? (
+              <div className="overflow-hidden mb-5 aspect-[16/10]">
+                <img src={p.image} alt={p.title}
+                  className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-[1.04] transition-all duration-500" />
+              </div>
+            ) : (
+              <div className={`w-10 h-10 border ${t.rule} flex items-center justify-center ${t.accent} mb-5`}>
+                {p.icon}
+              </div>
+            )}
+            <p className={`font-mono text-[10px] ${t.mono}`}>{String(i + 2).padStart(2, '0')}</p>
+            <h3 className={`mt-2 font-bold leading-snug ${t.title}`}>{p.title}</h3>
+            <p className={`mt-2 text-sm leading-relaxed flex-1 ${t.body}`}>{p.desc}</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {p.tags.map(x => <Chip key={x} tone="dark">{x}</Chip>)}
+            </div>
+          </article>
+        ))}
+      </div>
+    </Section>
   );
 }
 
-
 function Coursework() {
+  const t = TONE.light;
   return (
-    <section className="py-16 bg-white">
-      <div className="max-w-5xl mx-auto px-6">
-        <SectionHeader eyebrow="Academia" title="Relevant Coursework" />
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {COURSES.map(c => (
-            <div key={c.code} className="bg-stone-50 border border-stone-100 rounded-xl px-4 py-3 flex items-center gap-3">
-              <span className="text-xs font-bold font-mono text-amber-700 bg-amber-100 border border-amber-200 px-2.5 py-1 rounded-lg whitespace-nowrap flex-shrink-0">{c.code}</span>
-              <p className="text-sm text-stone-700 font-medium leading-snug">{c.name}</p>
-            </div>
-          ))}
-        </div>
+    <Section id="coursework" tone="light">
+      <SectionHeader index="06" eyebrow="Academia" title="Coursework" tone="light" />
+      <div className={`border-t ${t.rule} grid sm:grid-cols-2 gap-x-12`}>
+        {COURSES.map(c => (
+          <div key={c.code} className={`flex items-baseline gap-5 py-4 border-b ${t.rule}`}>
+            <span className={`font-mono text-xs ${t.accent} w-16 flex-shrink-0`}>{c.code}</span>
+            <p className={`text-sm ${t.body}`}>{c.name}</p>
+          </div>
+        ))}
       </div>
-    </section>
+    </Section>
   );
 }
 
 function Contact() {
+  const t = TONE.dark;
+  const LINKS = [
+    { label: 'Email',    value: 'jai98834@gmail.com', href: 'mailto:jai98834@gmail.com', Icon: Mail, external: false },
+    { label: 'GitHub',   value: 'Jai-priyadarshi',    href: 'https://github.com/Jai-priyadarshi', Icon: Github, external: true },
+    { label: 'LinkedIn', value: 'jaipriyadarshi',     href: 'https://www.linkedin.com/in/jai-priyadarshi-b78867223/', Icon: Linkedin, external: true },
+  ];
   return (
-    <section id="contact" className="py-28 bg-stone-900">
-      <div className="max-w-5xl mx-auto px-6">
-        <div className="grid md:grid-cols-2 gap-12 items-center">
-          <div>
-            <span className="inline-block text-xs font-bold uppercase tracking-widest text-amber-400 mb-4">
-              Get in touch
-            </span>
-            <h2 className="text-4xl md:text-5xl font-extrabold text-white leading-tight">
-              Let's build<br />
-              <span className="text-amber-400">something great.</span>
-            </h2>
-            <p className="mt-5 text-stone-400 leading-relaxed max-w-sm">
-              Open to research collaborations, full-time AI/ML roles,
-              and interesting conversations.
-            </p>
-          </div>
+    <Section id="contact" tone="dark">
+      <SectionHeader index="07" eyebrow="Get in touch" title={<>Let's build<br /><span className="text-amber-400">something great.</span></>} tone="dark" />
 
-          <div className="space-y-4">
-            <a href="mailto:jai98834@gmail.com"
-              className="flex items-center justify-between w-full bg-stone-800 hover:bg-stone-700 border border-stone-700 text-white px-6 py-4 rounded-2xl transition-colors group">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-amber-500/20 flex items-center justify-center">
-                  <Mail size={16} className="text-amber-400" />
-                </div>
-                <div>
-                  <p className="text-xs text-stone-500 font-medium">Email</p>
-                  <p className="text-sm text-white font-medium">jai98834@gmail.com</p>
+      <div className="grid lg:grid-cols-12 gap-10 lg:gap-16">
+        <div className="lg:col-span-5">
+          <p className={`text-lg leading-relaxed ${t.body}`}>
+            Open to research collaborations, founding-team conversations,
+            and anything at the edge of vision, language and the physical world.
+          </p>
+        </div>
+
+        <div className={`lg:col-span-7 border-t ${t.rule}`}>
+          {LINKS.map(({ label, value, href, Icon, external }) => (
+            <a
+              key={label}
+              href={href}
+              {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+              className={`group flex items-center justify-between gap-6 py-6 border-b ${t.rule} ${t.hover} transition-colors -mx-4 px-4`}
+            >
+              <div className="flex items-center gap-5 min-w-0">
+                <Icon size={18} className={`${t.mono} group-hover:text-amber-400 transition-colors flex-shrink-0`} />
+                <div className="min-w-0">
+                  <p className={`font-mono text-[10px] uppercase tracking-wider ${t.mono}`}>{label}</p>
+                  <p className={`mt-1 text-base md:text-lg font-medium truncate ${t.title}`}>{value}</p>
                 </div>
               </div>
-              <ArrowRight size={16} className="text-stone-600 group-hover:text-amber-400 group-hover:translate-x-1 transition-all" />
+              {external
+                ? <ExternalLink size={16} className={`${t.mono} group-hover:text-amber-400 transition-colors flex-shrink-0`} />
+                : <ArrowRight size={16} className={`${t.mono} group-hover:text-amber-400 group-hover:translate-x-1 transition-all flex-shrink-0`} />}
             </a>
-
-            <a href="https://github.com/Jai-priyadarshi" target="_blank" rel="noopener noreferrer"
-              className="flex items-center justify-between w-full bg-stone-800 hover:bg-stone-700 border border-stone-700 text-white px-6 py-4 rounded-2xl transition-colors group">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-stone-700 flex items-center justify-center">
-                  <Github size={16} className="text-stone-300" />
-                </div>
-                <div>
-                  <p className="text-xs text-stone-500 font-medium">GitHub</p>
-                  <p className="text-sm text-white font-medium">Jai-priyadarshi</p>
-                </div>
-              </div>
-              <ExternalLink size={16} className="text-stone-600 group-hover:text-white group-hover:translate-x-0.5 transition-all" />
-            </a>
-
-            <a href="https://www.linkedin.com/in/jai-priyadarshi-b78867223/" target="_blank" rel="noopener noreferrer"
-              className="flex items-center justify-between w-full bg-stone-800 hover:bg-stone-700 border border-stone-700 text-white px-6 py-4 rounded-2xl transition-colors group">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-blue-500/20 flex items-center justify-center">
-                  <Linkedin size={16} className="text-blue-400" />
-                </div>
-                <div>
-                  <p className="text-xs text-stone-500 font-medium">LinkedIn</p>
-                  <p className="text-sm text-white font-medium">jaipriyadarshi</p>
-                </div>
-              </div>
-              <ExternalLink size={16} className="text-stone-600 group-hover:text-white group-hover:translate-x-0.5 transition-all" />
-            </a>
-          </div>
+          ))}
         </div>
       </div>
-    </section>
+    </Section>
   );
 }
 
 function Footer() {
   return (
-    <footer className="bg-stone-950 py-7 border-t border-stone-800">
-      <div className="max-w-5xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-sm">
+    <footer className="bg-[#111317] border-t border-white/10 py-8">
+      <div className="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-sm">
         <p className="text-stone-500">
-          <span className="text-stone-300 font-semibold">Jaipriyadarshi</span> · {new Date().getFullYear()}
+          <span className="text-stone-200 font-semibold">Jai Priyadarshi</span>
+          <span className="font-mono text-xs"> · {new Date().getFullYear()}</span>
         </p>
-        <p className="text-stone-700">AI Research Engineer · IIT Bombay</p>
+        <p className="font-mono text-xs text-stone-600">Founder, GeoLayer · IIT Bombay</p>
       </div>
     </footer>
   );
@@ -597,6 +766,7 @@ export default function App() {
     <div className="min-h-screen font-sans">
       <Navbar menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
       <Hero />
+      <Building />
       <About />
       <Experience />
       <Research />

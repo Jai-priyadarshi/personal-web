@@ -11,6 +11,48 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* ---- Split-face hero ---------------------------------------------------- */
+
+/* The source photo has a light-grey studio backdrop (#d6d6d6–#e8e8e8) that would
+   otherwise read as a hard rectangle against the dark/cream panels behind it.
+   Feather all four edges so the backdrop dissolves into whichever panel is
+   behind it, instead of trying to colour-match two different backgrounds. */
+.hero-face-mask {
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, #000 21%, #000 79%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 15%, #000 92%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0%, #000 21%, #000 79%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 15%, #000 92%, transparent 100%);
+  mask-composite: intersect;
+}
+
+/* Below md the whole hero is dark, so the photo's light backdrop would glare as a
+   bright rectangle (on md+ the cream panel hides it). Vignette it away instead so
+   the head floats free. */
+@media (max-width: 1023px) {
+  .hero-face-mask {
+    -webkit-mask-image: radial-gradient(ellipse 66% 62% at 50% 45%, #000 38%, transparent 82%);
+    mask-image: radial-gradient(ellipse 66% 62% at 50% 45%, #000 38%, transparent 82%);
+    -webkit-mask-composite: source-over;
+    mask-composite: add;
+  }
+}
+
+/* Exactly half the portrait — the crop is centred on the facial midline, so a
+   flat 50% inset lands down the bridge of the nose. */
+.hero-clip-left  { clip-path: inset(0 50% 0 0); }
+.hero-clip-right { clip-path: inset(0 0 0 50%); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-rise { animation: heroRise 900ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+  @keyframes heroRise {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: none; }
+  }
+}
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
