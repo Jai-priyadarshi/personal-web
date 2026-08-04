@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import ParticlePortrait from './effects/ParticlePortrait';
+import { useMotionEnabled, usePointerVars, useTilt, useRevealObserver } from './effects/motion';
 
 const BASE = import.meta.env.BASE_URL;
 import {
@@ -149,23 +151,29 @@ function Navbar({ menuOpen, setMenuOpen }) {
   // vanish on the left. Go solid dark there; swap to cream once past the hero.
   const dark = !scrolled;
 
+  // The bar reads as the reactor console header: shielded dark over the hero,
+  // and a lit instrument strip once you descend past it.
   return (
-    <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-      dark ? 'bg-[#111317]' : 'bg-[#FEFCF8]/95 backdrop-blur-md shadow-sm border-b border-stone-200/60'
+    <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 border-b ${
+      dark
+        ? 'bg-[#05080D] border-[#1B2836]'
+        : 'bg-[#080D15]/95 backdrop-blur-md border-[#2BC6F0]/30 shadow-[0_1px_20px_rgba(43,198,240,0.14)]'
     }`}>
       <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-        <a href="#hero" className={`font-bold text-lg tracking-tight transition-colors ${
-          dark ? 'text-white hover:text-amber-400' : 'text-stone-900 hover:text-amber-700'
-        }`}>
-          JP
+        <a href="#hero" className="flex items-center gap-2.5 group">
+          <Trefoil size={17} className="text-[#2BC6F0] spin-slow" />
+          <span className="font-mono text-sm font-bold tracking-[0.2em] text-[#E6EDF3] group-hover:text-[#2BC6F0] transition-colors">
+            JP
+          </span>
         </a>
 
         <div className="hidden md:flex items-center gap-5 lg:gap-7">
-          {NAV_LINKS.map(link => (
+          {NAV_LINKS.map((link, i) => (
             <a key={link} href={`#${link.toLowerCase()}`}
-              className={`text-sm font-medium transition-colors ${
-                dark ? 'text-stone-300 hover:text-white' : 'text-stone-500 hover:text-stone-900'
-              }`}>
+              className="group font-mono text-[11px] uppercase tracking-[0.16em] text-[#8CA0B3] hover:text-[#2BC6F0] transition-colors">
+              <span className="text-[#3A4C5E] group-hover:text-[#2BC6F0]/60 mr-1.5">
+                {String(i + 1).padStart(2, '0')}
+              </span>
               {link}
             </a>
           ))}
@@ -173,17 +181,17 @@ function Navbar({ menuOpen, setMenuOpen }) {
 
         <div className="flex items-center gap-4">
           <a href="https://github.com/Jai-priyadarshi" target="_blank" rel="noopener noreferrer" aria-label="GitHub"
-            className={`transition-colors ${dark ? 'text-stone-400 hover:text-white' : 'text-stone-400 hover:text-stone-700'}`}><Github size={17} /></a>
+            className="text-[#5C6E80] hover:text-[#2BC6F0] transition-colors"><Github size={17} /></a>
           <a href="https://www.linkedin.com/in/jai-priyadarshi-b78867223/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"
-            className={`transition-colors ${dark ? 'text-stone-400 hover:text-white' : 'text-stone-400 hover:text-stone-700'}`}><Linkedin size={17} /></a>
+            className="text-[#5C6E80] hover:text-[#2BC6F0] transition-colors"><Linkedin size={17} /></a>
           <a href="mailto:jai98834@gmail.com"
-            className={`hidden md:inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-full transition-colors ${
-              dark ? 'text-stone-900 bg-amber-400 hover:bg-amber-300' : 'text-amber-800 bg-amber-100 hover:bg-amber-200'
-            }`}>
-            <Mail size={12} /> Get in touch
+            className="hidden md:inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em]
+                       text-[#05080D] bg-[#2BC6F0] px-4 py-2
+                       hover:shadow-[0_0_22px_rgba(43,198,240,0.6)] transition-shadow">
+            <Mail size={12} /> Contact
           </a>
           <button aria-label="Toggle menu"
-            className={`md:hidden transition-colors ${dark ? 'text-stone-300 hover:text-white' : 'text-stone-500 hover:text-stone-900'}`}
+            className="md:hidden text-[#8CA0B3] hover:text-[#2BC6F0] transition-colors"
             onClick={() => setMenuOpen(!menuOpen)}>
             {menuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
@@ -191,14 +199,12 @@ function Navbar({ menuOpen, setMenuOpen }) {
       </div>
 
       {menuOpen && (
-        <div className={`md:hidden px-6 py-5 flex flex-col gap-4 ${
-          dark ? 'bg-[#111317] border-t border-white/10' : 'bg-[#FEFCF8] border-t border-stone-100'
-        }`}>
-          {NAV_LINKS.map(link => (
+        <div className="md:hidden bg-[#05080D] border-t border-[#1B2836] px-6 py-5 flex flex-col gap-4">
+          {NAV_LINKS.map((link, i) => (
             <a key={link} href={`#${link.toLowerCase()}`} onClick={() => setMenuOpen(false)}
-              className={`text-sm font-medium py-1 transition-colors ${
-                dark ? 'text-stone-300 hover:text-white' : 'text-stone-600 hover:text-stone-900'
-              }`}>{link}</a>
+              className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#8CA0B3] hover:text-[#2BC6F0] py-1 transition-colors">
+              <span className="text-[#3A4C5E] mr-2">{String(i + 1).padStart(2, '0')}</span>{link}
+            </a>
           ))}
         </div>
       )}
@@ -206,9 +212,11 @@ function Navbar({ menuOpen, setMenuOpen }) {
   );
 }
 
-function Hero() {
+function Hero({ motion }) {
+  const rootRef = usePointerVars(motion);
   return (
     <section
+      ref={rootRef}
       id="hero"
       className="relative min-h-screen overflow-hidden pt-16 flex flex-col"
     >
@@ -216,103 +224,127 @@ function Hero() {
       {/* Two flanking columns need ~1024px to clear the portrait — below that the
           copy stacks, so a vertical split would slice every paragraph in half.
           Go solid dark under lg and light the type accordingly. */}
-      <div className="absolute inset-0 bg-[#111317] lg:hidden" aria-hidden="true" />
+      {/* SHIELDED (left) vs IRRADIATED (right) — the split now carries the theme */}
+      <div className="absolute inset-0 bg-[#05080D] lg:hidden" aria-hidden="true" />
       <div className="absolute inset-0 hidden lg:grid grid-cols-2" aria-hidden="true">
-        <div className="bg-[#111317]" />
-        <div className="bg-[#FEFCF8]" />
+        <div className="bg-[#05080D] reactor-grid" />
+        <div className="bg-[#E6EDF3]" />
       </div>
-      {/* hairline down the seam */}
+      <div className="absolute inset-0 scanlines pointer-events-none" aria-hidden="true" />
+      {/* the seam glows — containment boundary */}
       <div
         aria-hidden="true"
-        className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 hidden lg:block bg-gradient-to-b from-transparent via-stone-400/30 to-transparent"
+        className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 hidden lg:block
+                   bg-gradient-to-b from-transparent via-[#2BC6F0] to-transparent opacity-70
+                   shadow-[0_0_18px_2px_rgba(43,198,240,0.45)]"
       />
 
       {/* ---- The face ------------------------------------------------------ */}
       {/* under lg: normal flow above the copy · lg+: bleeds off the bottom */}
       <div className="relative z-[1] mt-1 flex justify-center pointer-events-none lg:absolute lg:inset-x-0 lg:bottom-[6vh] lg:mt-0">
-        <div className="relative hero-face-mask hero-rise h-[30vh] sm:h-[34vh] lg:h-[62vh] xl:h-[76vh] aspect-[1100/1338]">
-          {/* right half — as shot */}
-          <img
-            src={`${BASE}hero-face.webp`}
-            alt="Jai Priyadarshi"
-            className="absolute inset-0 h-full w-full object-cover hero-clip-right"
-          />
-          {/* left half — same pixels, driven into shadow */}
-          <img
-            src={`${BASE}hero-face.webp`}
-            alt=""
-            aria-hidden="true"
-            className="absolute inset-0 h-full w-full object-cover hero-clip-left
-                       [filter:brightness(0.52)_contrast(1.3)]"
-          />
-          {/* deepen the shadow side so it settles into the dark panel */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 hero-clip-left bg-[#111317]/45"
-          />
+        <div className="par-face">
+          <div className="relative hero-face-mask hero-rise h-[30vh] sm:h-[34vh] lg:h-[62vh] xl:h-[76vh] aspect-[1100/1338]">
+            {/* right half — as shot */}
+            <img
+              src={`${BASE}hero-face.webp`}
+              alt="Jai Priyadarshi"
+              className="absolute inset-0 h-full w-full object-cover hero-clip-right fold-r"
+            />
+            {/* left half — same pixels, driven into shadow */}
+            <img
+              src={`${BASE}hero-face.webp`}
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 h-full w-full object-cover hero-clip-left fold-l
+                         [filter:brightness(0.52)_contrast(1.3)]"
+            />
+            {/* deepen the shadow side so it settles into the dark panel */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 hero-clip-left fold-l bg-[#05080D]/50"
+            />
+            {/* the shadow half, re-sampled as drifting points. Shares the exact
+                box and fold of the left image, so the field stays registered
+                to the face as the plane turns. */}
+            <ParticlePortrait
+              src={`${BASE}hero-face.webp`}
+              enabled={motion}
+              className="absolute inset-0 h-full w-full fold-l"
+            />
+          </div>
         </div>
       </div>
 
       {/* ---- Name plate — above the hairline, so it never fights the face --- */}
       <div className="relative z-10 pt-7 md:pt-9 px-6">
-        <div className="flex flex-col items-center gap-2">
+        <div className="par-name flex flex-col items-center gap-2">
           {/* two stacked copies, each clipped to its half — the block is centred,
               so its 50% lands on the same seam the face is split on */}
           <h1 className="relative inline-block text-sm lg:text-base font-extrabold uppercase tracking-[0.32em] leading-none">
-            <span className="text-white">Jai Priyadarshi</span>
-            {/* the dark half only exists where the cream panel does — lg+ */}
-            <span aria-hidden="true" className="absolute inset-0 hidden lg:block text-stone-900 hero-clip-right">
+            <span className="text-[#E6EDF3]">Jai Priyadarshi</span>
+            {/* the dark half only exists where the light panel does — lg+ */}
+            <span aria-hidden="true" className="absolute inset-0 hidden lg:block text-[#08111A] hero-clip-right">
               Jai Priyadarshi
             </span>
           </h1>
-          <p className="flex items-center gap-1.5 text-[11px] md:text-xs text-stone-400 tracking-wide">
-            <MapPin size={11} className="text-amber-500" />
-            IIT Bombay · Founder, GeoLayer
+          <p className="flex items-center gap-2 font-mono text-[10px] md:text-[11px] uppercase tracking-[0.2em] text-[#7D8FA1]">
+            <Led tone="cherenkov" />
+            <MapPin size={10} className="text-[#2BC6F0]" />
+            IIT Bombay
+            <span className="text-[#2BC6F0]">//</span>
+            Founder, GeoLayer
           </p>
         </div>
       </div>
 
       {/* ---- Flanking copy -------------------------------------------------- */}
       <div className="relative z-10 flex-1 flex items-center">
-        <div className="w-full max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-y-10 lg:gap-x-8">
-          {/* FOUNDER — dark side */}
+        <div className="par-copy w-full max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-y-10 lg:gap-x-8">
+          {/* FOUNDER — shielded side */}
           <div className="lg:pr-[8vw] xl:pr-[14vw] text-center lg:text-left">
-            <h2 className="text-5xl xl:text-7xl font-extrabold tracking-tight text-white leading-none">
-              F<span className="text-amber-400">o</span>under
+            <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-[#2BC6F0] mb-4">
+              CH.01 &nbsp;/&nbsp; Shielded
+            </p>
+            <h2 className="text-5xl xl:text-7xl font-extrabold tracking-tight text-[#E6EDF3] leading-none">
+              F<span className="text-[#2BC6F0] glow-cherenkov">o</span>under
             </h2>
-            <p className="mt-5 text-stone-300/90 leading-relaxed text-sm lg:text-base max-w-xs mx-auto lg:mx-0">
-              Building <span className="font-semibold text-white">GeoLayer</span> —
+            <p className="mt-5 text-[#8CA0B3] leading-relaxed text-sm lg:text-base max-w-xs mx-auto lg:mx-0">
+              Building <span className="font-semibold text-[#E6EDF3]">GeoLayer</span> —
               Palantir for sub-surface intelligence.
             </p>
             <a
               href="#building"
-              className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-white/90
-                         border border-white/25 rounded-full px-5 py-2.5
-                         hover:bg-white hover:text-stone-900 transition-colors group"
+              className="mt-7 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em]
+                         text-[#8CE2FF] border border-[#2BC6F0]/40 px-5 py-3
+                         hover:bg-[#2BC6F0] hover:text-[#05080D] hover:shadow-[0_0_24px_rgba(43,198,240,0.45)]
+                         transition-all group"
             >
               What I'm building
-              <ArrowRight size={15} className="group-hover:translate-x-0.5 transition-transform" />
+              <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
             </a>
           </div>
 
-          {/* RESEARCHER — light side on lg+, dark-surface below */}
+          {/* RESEARCHER — irradiated side on lg+, dark-surface below */}
           <div className="lg:pl-[8vw] xl:pl-[14vw] text-center lg:text-right">
-            <h2 className="text-4xl sm:text-5xl xl:text-6xl font-extrabold tracking-tight text-white lg:text-stone-900 leading-none whitespace-nowrap">
-              <span className="text-amber-500 lg:text-amber-600">&lt;</span>Researcher<span className="text-amber-500 lg:text-amber-600">&nbsp;/&gt;</span>
+            <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-[#2BC6F0] lg:text-[#0A6E8C] mb-4">
+              Irradiated &nbsp;/&nbsp; CH.02
+            </p>
+            <h2 className="text-4xl sm:text-5xl xl:text-6xl font-extrabold tracking-tight text-[#E6EDF3] lg:text-[#08111A] leading-none whitespace-nowrap">
+              <span className="text-[#2BC6F0] lg:text-[#0A6E8C]">&lt;</span>Researcher<span className="text-[#2BC6F0] lg:text-[#0A6E8C]">&nbsp;/&gt;</span>
             </h2>
-            <p className="mt-5 text-stone-300/90 lg:text-stone-600 leading-relaxed text-sm lg:text-base max-w-xs mx-auto lg:ml-auto lg:mr-0">
+            <p className="mt-5 text-[#8CA0B3] lg:text-[#41525F] leading-relaxed text-sm lg:text-base max-w-xs mx-auto lg:ml-auto lg:mr-0">
               Building computer vision models and LLM systems for
               construction tech &amp; healthtech.
             </p>
             <a
               href="#research"
-              className="mt-7 inline-flex items-center gap-2 text-sm font-semibold
-                         text-stone-900 bg-white hover:bg-amber-400
-                         lg:text-white lg:bg-stone-900 lg:hover:bg-amber-700
-                         rounded-full px-5 py-2.5 transition-colors group"
+              className="mt-7 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em]
+                         text-[#05080D] bg-[#2BC6F0] px-5 py-3
+                         hover:shadow-[0_0_28px_rgba(43,198,240,0.6)] hover:brightness-110
+                         transition-all group"
             >
               Read the research
-              <ArrowRight size={15} className="group-hover:translate-x-0.5 transition-transform" />
+              <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
             </a>
           </div>
         </div>
@@ -322,24 +354,24 @@ function Hero() {
       <div className="relative z-10 pb-7 md:pb-9 px-6 md:px-10 flex items-end justify-between">
         <div className="flex items-center gap-5">
           <a href="https://github.com/Jai-priyadarshi" target="_blank" rel="noopener noreferrer"
-            aria-label="GitHub" className="text-stone-500 hover:text-amber-400 transition-colors">
+            aria-label="GitHub" className="text-[#5C6E80] hover:text-[#2BC6F0] transition-colors">
             <Github size={18} />
           </a>
           <a href="https://www.linkedin.com/in/jai-priyadarshi-b78867223/" target="_blank" rel="noopener noreferrer"
-            aria-label="LinkedIn" className="text-stone-500 hover:text-amber-400 transition-colors">
+            aria-label="LinkedIn" className="text-[#5C6E80] hover:text-[#2BC6F0] transition-colors">
             <Linkedin size={18} />
           </a>
           <a href="mailto:jai98834@gmail.com" aria-label="Email"
-            className="text-stone-500 hover:text-amber-400 transition-colors">
+            className="text-[#5C6E80] hover:text-[#2BC6F0] transition-colors">
             <Mail size={18} />
           </a>
         </div>
 
-        <a href="#about"
-          className="hidden sm:flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em]
-                     text-stone-500 hover:text-white lg:hover:text-stone-800 transition-colors">
-          Scroll
-          <span className="block w-8 h-px bg-stone-400" />
+        <a href="#building"
+          className="hidden sm:flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.24em]
+                     text-[#5C6E80] hover:text-[#2BC6F0] lg:hover:text-[#0A6E8C] transition-colors">
+          Descend
+          <span className="block w-8 h-px bg-current" />
         </a>
       </div>
     </section>
@@ -351,48 +383,77 @@ function Hero() {
 // display type, hairline rules. Every section below alternates between those two
 // surfaces so the split reads as the spine of the whole page.
 
+/** The radiation trefoil, drawn rather than imported so it inherits currentColor. */
+function Trefoil({ size = 14, className = '' }) {
+  return (
+    <svg viewBox="0 0 100 100" width={size} height={size} className={className} aria-hidden="true" fill="currentColor">
+      <circle cx="50" cy="50" r="11" />
+      {[0, 120, 240].map((deg) => (
+        <path key={deg} transform={`rotate(${deg} 50 50)`}
+          d="M50 6 A44 44 0 0 1 88 28 L61 43 A13 13 0 0 0 50 37 Z" />
+      ))}
+    </svg>
+  );
+}
+
+function Led({ tone = 'isotope', className = '' }) {
+  return <span aria-hidden="true" className={`led ${tone === 'cherenkov' ? 'led-cherenkov' : ''} ${className}`} />;
+}
+
 const TONE = {
   dark: {
-    surface: 'bg-[#111317]',
-    eyebrow: 'text-amber-400',
-    title:   'text-white',
-    body:    'text-stone-400',
-    strong:  'text-stone-100',
-    rule:    'border-white/10',
-    hover:   'hover:bg-white/[0.03]',
-    chip:    'border-white/15 text-stone-300',
-    accent:  'text-amber-400',
-    mono:    'text-stone-500',
+    surface: 'bg-[#080D15]',
+    eyebrow: 'text-[#2BC6F0]',
+    title:   'text-[#E6EDF3]',
+    body:    'text-[#7D8FA1]',
+    strong:  'text-[#CBD8E4]',
+    rule:    'border-[#1B2836]',
+    hover:   'hover:bg-[#2BC6F0]/[0.045]',
+    chip:    'border-[#1B2836] text-[#8CA0B3] bg-[#0E1620]',
+    accent:  'text-[#2BC6F0]',
+    mono:    'text-[#5C6E80]',
   },
   light: {
-    surface: 'bg-[#FEFCF8]',
-    eyebrow: 'text-amber-600',
-    title:   'text-stone-900',
-    body:    'text-stone-600',
-    strong:  'text-stone-900',
-    rule:    'border-stone-200',
-    hover:   'hover:bg-stone-900/[0.02]',
-    chip:    'border-stone-300 text-stone-600',
-    accent:  'text-amber-600',
-    mono:    'text-stone-400',
+    surface: 'bg-[#E6EDF3]',
+    eyebrow: 'text-[#0A6E8C]',
+    title:   'text-[#08111A]',
+    body:    'text-[#41525F]',
+    strong:  'text-[#08111A]',
+    rule:    'border-[#B9C7D3]',
+    hover:   'hover:bg-[#08111A]/[0.03]',
+    chip:    'border-[#B9C7D3] text-[#41525F] bg-white/60',
+    accent:  'text-[#0A6E8C]',
+    mono:    'text-[#6C7C89]',
   },
 };
 
-function Section({ id, tone = 'light', className = '', children }) {
+function Section({ id, tone = 'light', grid = false, className = '', children }) {
+  const dark = tone === 'dark';
   return (
-    <section id={id} className={`${TONE[tone].surface} py-24 md:py-32 ${className}`}>
-      <div className="max-w-6xl mx-auto px-6">{children}</div>
+    <section
+      id={id}
+      className={`relative ${TONE[tone].surface} ${dark ? 'scanlines' : ''} py-24 md:py-32 ${className}`}
+    >
+      {grid && dark && <div className="absolute inset-0 reactor-grid pointer-events-none" aria-hidden="true" />}
+      <div className="relative max-w-6xl mx-auto px-6">{children}</div>
     </section>
   );
 }
 
-function SectionHeader({ index, eyebrow, title, tone = 'light', lead }) {
+/** Section headers read as instrument-panel labels: channel number, trefoil,
+ *  legend, and a live status lamp. */
+function SectionHeader({ index, eyebrow, title, tone = 'light', lead, status = 'ACTIVE' }) {
   const t = TONE[tone];
   return (
-    <div className={`border-t ${t.rule} pt-6 mb-14 md:mb-20`}>
-      <div className="flex items-baseline gap-4">
-        <span className={`font-mono text-xs ${t.accent}`}>{index}</span>
-        <span className={`text-[11px] font-bold uppercase tracking-[0.28em] ${t.eyebrow}`}>{eyebrow}</span>
+    <div data-reveal className={`border-t ${t.rule} pt-5 mb-14 md:mb-20`}>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <span className={`font-mono text-[11px] tracking-widest ${t.accent}`}>[{index}]</span>
+        <Trefoil size={13} className={`${t.accent} spin-slow`} />
+        <span className={`font-mono text-[11px] uppercase tracking-[0.28em] ${t.eyebrow}`}>{eyebrow}</span>
+        <span className="flex items-center gap-2 ml-auto">
+          <Led />
+          <span className={`font-mono text-[10px] tracking-[0.2em] ${t.mono}`}>{status}</span>
+        </span>
       </div>
       <h2 className={`mt-5 text-4xl md:text-6xl font-extrabold tracking-tight leading-[0.95] ${t.title}`}>
         {title}
@@ -404,20 +465,36 @@ function SectionHeader({ index, eyebrow, title, tone = 'light', lead }) {
 
 function Chip({ children, tone = 'light' }) {
   return (
-    <span className={`text-[11px] font-medium border px-2.5 py-1 rounded-full ${TONE[tone].chip}`}>
+    <span className={`font-mono text-[10px] uppercase tracking-wider border px-2.5 py-1 ${TONE[tone].chip}`}>
       {children}
     </span>
   );
 }
 
+/** A labelled instrument reading. */
+function Readout({ label, value, tone = 'dark' }) {
+  const t = TONE[tone];
+  return (
+    <div className={`border-b ${t.rule} py-4`}>
+      <p className={`font-mono text-[10px] uppercase tracking-[0.22em] ${t.accent}`}>{label}</p>
+      <p className={`mt-2 text-sm leading-relaxed ${t.body}`}>{value}</p>
+    </div>
+  );
+}
+
+function HazardRule() {
+  return <div className="hazard-rule" aria-hidden="true" />;
+}
+
 function Building() {
   const t = TONE.dark;
   return (
-    <Section id="building" tone="dark">
+    <Section id="building" tone="dark" grid>
       <SectionHeader
         index="01"
-        eyebrow="What I'm building"
-        title={<>Geo<span className="text-amber-400">Layer</span></>}
+        eyebrow="Primary system"
+        status="ONLINE"
+        title={<>Geo<span className="text-[#2BC6F0] glow-cherenkov">Layer</span></>}
         tone="dark"
         lead="Palantir for sub-surface intelligence — turning decades of geotechnical paperwork into a queryable model of the ground beneath a site."
       />
@@ -443,17 +520,14 @@ function Building() {
         </div>
 
         <div className="lg:col-span-5">
-          <div className={`border-t ${t.rule}`}>
+          <div className={`brackets border-t ${t.rule} px-4`}>
             {[
               { k: 'Extraction', v: 'Borehole logs and site reports → structured records' },
               { k: 'Corrections', v: 'Standards-based processing applied to raw field data' },
               { k: 'Export',     v: 'Out to the formats engineers already work in' },
               { k: 'Field app',  v: 'Capture at the rig, synced back to the platform' },
             ].map(({ k, v }) => (
-              <div key={k} className={`border-b ${t.rule} py-5`}>
-                <p className={`text-[11px] font-bold uppercase tracking-[0.2em] ${t.accent}`}>{k}</p>
-                <p className={`mt-2 text-sm leading-relaxed ${t.body}`}>{v}</p>
-              </div>
+              <Readout key={k} label={k} value={v} tone="dark" />
             ))}
           </div>
         </div>
@@ -466,7 +540,7 @@ function About() {
   const t = TONE.light;
   return (
     <Section id="about" tone="light">
-      <SectionHeader index="02" eyebrow="Who I am" title="About" tone="light" />
+      <SectionHeader index="02" eyebrow="Operator" status="LOGGED" title="About" tone="light" />
 
       <div className="grid lg:grid-cols-12 gap-10 lg:gap-16">
         <div className="lg:col-span-7 space-y-6">
@@ -524,12 +598,13 @@ function Experience() {
   const t = TONE.dark;
   return (
     <Section id="experience" tone="dark">
-      <SectionHeader index="03" eyebrow="Career" title="Experience" tone="dark" />
+      <SectionHeader index="03" eyebrow="Operations log" status="ARCHIVE" title="Experience" tone="dark" />
 
       <div className={`border-t ${t.rule}`}>
         {EXPERIENCES.map((exp, i) => (
           <div
             key={i}
+            data-reveal
             className={`grid lg:grid-cols-12 gap-4 lg:gap-10 py-9 border-b ${t.rule} ${t.hover} transition-colors -mx-4 px-4`}
           >
             {/* rail — when + where */}
@@ -571,7 +646,7 @@ function Research() {
   const t = TONE.light;
   return (
     <Section id="research" tone="light">
-      <SectionHeader index="04" eyebrow="Academic work" title="Research" tone="light" />
+      <SectionHeader index="04" eyebrow="Instrumentation" status="R&amp;D" title="Research" tone="light" />
 
       <div className="grid lg:grid-cols-12 gap-10 lg:gap-16 items-start">
         {/* plates */}
@@ -630,16 +705,46 @@ function Research() {
   );
 }
 
-function Projects() {
+function ProjectCard({ project, n, motion }) {
+  const t = TONE.dark;
+  const tiltRef = useTilt(motion, { max: 6 });
+  // Reveal and tilt each want to own `transform`, so they get separate nodes:
+  // the wrapper animates in on scroll, the inner card handles the pointer.
+  return (
+    <div data-reveal className="h-full">
+    <article ref={tiltRef} className="group h-full flex flex-col will-change-transform">
+      {project.image ? (
+        <div className="overflow-hidden mb-5 aspect-[16/10]">
+          <img src={project.image} alt={project.title}
+            className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-[1.04] transition-all duration-500" />
+        </div>
+      ) : (
+        <div className={`w-10 h-10 border ${t.rule} flex items-center justify-center ${t.accent} mb-5`}>
+          {project.icon}
+        </div>
+      )}
+      <p className={`font-mono text-[10px] ${t.mono}`}>{String(n).padStart(2, '0')}</p>
+      <h3 className={`mt-2 font-bold leading-snug ${t.title}`}>{project.title}</h3>
+      <p className={`mt-2 text-sm leading-relaxed flex-1 ${t.body}`}>{project.desc}</p>
+      <div className="mt-4 flex flex-wrap gap-2">
+        {project.tags.map(x => <Chip key={x} tone="dark">{x}</Chip>)}
+      </div>
+    </article>
+    </div>
+  );
+}
+
+function Projects({ motion }) {
   const t = TONE.dark;
   const [featured, ...rest] = PROJECTS;
+  const featuredRef = useTilt(motion, { max: 4 });
   return (
     <Section id="projects" tone="dark">
-      <SectionHeader index="05" eyebrow="Selected work" title="Projects" tone="dark" />
+      <SectionHeader index="05" eyebrow="Test assemblies" status="ARCHIVE" title="Projects" tone="dark" />
 
       {/* featured */}
       <div className={`border-t ${t.rule} pt-8 mb-16 grid lg:grid-cols-12 gap-8 lg:gap-14 items-center`}>
-        <div className="lg:col-span-7 overflow-hidden group">
+        <div ref={featuredRef} className="lg:col-span-7 overflow-hidden group will-change-transform">
           <img src={featured.image} alt={featured.title}
             className="w-full aspect-video object-cover grayscale group-hover:grayscale-0 transition-all duration-700" />
         </div>
@@ -658,24 +763,7 @@ function Projects() {
       {/* the rest */}
       <div className={`grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-10 border-t ${t.rule} pt-10`}>
         {rest.map((p, i) => (
-          <article key={p.title} className="group flex flex-col">
-            {p.image ? (
-              <div className="overflow-hidden mb-5 aspect-[16/10]">
-                <img src={p.image} alt={p.title}
-                  className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-[1.04] transition-all duration-500" />
-              </div>
-            ) : (
-              <div className={`w-10 h-10 border ${t.rule} flex items-center justify-center ${t.accent} mb-5`}>
-                {p.icon}
-              </div>
-            )}
-            <p className={`font-mono text-[10px] ${t.mono}`}>{String(i + 2).padStart(2, '0')}</p>
-            <h3 className={`mt-2 font-bold leading-snug ${t.title}`}>{p.title}</h3>
-            <p className={`mt-2 text-sm leading-relaxed flex-1 ${t.body}`}>{p.desc}</p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              {p.tags.map(x => <Chip key={x} tone="dark">{x}</Chip>)}
-            </div>
-          </article>
+          <ProjectCard key={p.title} project={p} n={i + 2} motion={motion} />
         ))}
       </div>
     </Section>
@@ -686,14 +774,42 @@ function Coursework() {
   const t = TONE.light;
   return (
     <Section id="coursework" tone="light">
-      <SectionHeader index="06" eyebrow="Academia" title="Coursework" tone="light" />
-      <div className={`border-t ${t.rule} grid sm:grid-cols-2 gap-x-12`}>
-        {COURSES.map(c => (
-          <div key={c.code} className={`flex items-baseline gap-5 py-4 border-b ${t.rule}`}>
-            <span className={`font-mono text-xs ${t.accent} w-16 flex-shrink-0`}>{c.code}</span>
-            <p className={`text-sm ${t.body}`}>{c.name}</p>
-          </div>
-        ))}
+      <SectionHeader index="06" eyebrow="Fuel assembly" status="SPENT" title="Coursework" tone="light" />
+      {/* Element cells: the code reads as a symbol, the title fills the cell.
+          Height follows content — a forced square left most of the box empty. */}
+      <div data-reveal className="grid sm:grid-cols-2 lg:grid-cols-4 gap-px bg-[#B9C7D3]">
+        {COURSES.map((c, i) => {
+          const [dept, num] = c.code.split(' ');
+          return (
+            <div
+              key={c.code}
+              className="group relative bg-[#F2F6F9] hover:bg-white px-5 py-5 flex flex-col
+                         transition-colors duration-200"
+            >
+              {/* hover accent bar */}
+              <span
+                aria-hidden="true"
+                className="absolute left-0 top-0 h-full w-[2px] bg-[#0A6E8C] scale-y-0 group-hover:scale-y-100
+                           origin-top transition-transform duration-300"
+              />
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <span className={`block font-mono text-3xl font-bold leading-none tracking-tight ${t.title}`}>
+                    {dept}
+                  </span>
+                  <span className={`block mt-1 font-mono text-base ${t.accent}`}>{num}</span>
+                </div>
+                <span className={`font-mono text-[10px] ${t.mono} pt-1`}>
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+              </div>
+
+              <span className={`mt-4 pt-3 border-t ${t.rule} text-[12px] leading-snug ${t.body}`}>
+                {c.name}
+              </span>
+            </div>
+          );
+        })}
       </div>
     </Section>
   );
@@ -708,7 +824,13 @@ function Contact() {
   ];
   return (
     <Section id="contact" tone="dark">
-      <SectionHeader index="07" eyebrow="Get in touch" title={<>Let's build<br /><span className="text-amber-400">something great.</span></>} tone="dark" />
+      <SectionHeader
+        index="07"
+        eyebrow="Comms channel"
+        status="OPEN"
+        title={<>Let's build<br /><span className="text-[#2BC6F0] glow-cherenkov">something critical.</span></>}
+        tone="dark"
+      />
 
       <div className="grid lg:grid-cols-12 gap-10 lg:gap-16">
         <div className="lg:col-span-5">
@@ -727,15 +849,15 @@ function Contact() {
               className={`group flex items-center justify-between gap-6 py-6 border-b ${t.rule} ${t.hover} transition-colors -mx-4 px-4`}
             >
               <div className="flex items-center gap-5 min-w-0">
-                <Icon size={18} className={`${t.mono} group-hover:text-amber-400 transition-colors flex-shrink-0`} />
+                <Icon size={18} className={`${t.mono} group-hover:text-[#2BC6F0] transition-colors flex-shrink-0`} />
                 <div className="min-w-0">
-                  <p className={`font-mono text-[10px] uppercase tracking-wider ${t.mono}`}>{label}</p>
+                  <p className={`font-mono text-[10px] uppercase tracking-[0.22em] ${t.mono}`}>{label}</p>
                   <p className={`mt-1 text-base md:text-lg font-medium truncate ${t.title}`}>{value}</p>
                 </div>
               </div>
               {external
-                ? <ExternalLink size={16} className={`${t.mono} group-hover:text-amber-400 transition-colors flex-shrink-0`} />
-                : <ArrowRight size={16} className={`${t.mono} group-hover:text-amber-400 group-hover:translate-x-1 transition-all flex-shrink-0`} />}
+                ? <ExternalLink size={16} className={`${t.mono} group-hover:text-[#2BC6F0] transition-colors flex-shrink-0`} />
+                : <ArrowRight size={16} className={`${t.mono} group-hover:text-[#2BC6F0] group-hover:translate-x-1 transition-all flex-shrink-0`} />}
             </a>
           ))}
         </div>
@@ -746,13 +868,18 @@ function Contact() {
 
 function Footer() {
   return (
-    <footer className="bg-[#111317] border-t border-white/10 py-8">
-      <div className="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-sm">
-        <p className="text-stone-500">
-          <span className="text-stone-200 font-semibold">Jai Priyadarshi</span>
-          <span className="font-mono text-xs"> · {new Date().getFullYear()}</span>
+    <footer className="bg-[#05080D]">
+      <HazardRule />
+      <div className="max-w-6xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <p className="flex items-center gap-3">
+          <Trefoil size={14} className="text-[#2BC6F0] spin-slow" />
+          <span className="text-[#CBD8E4] font-semibold text-sm">Jai Priyadarshi</span>
+          <span className="font-mono text-[10px] text-[#5C6E80]">{new Date().getFullYear()}</span>
         </p>
-        <p className="font-mono text-xs text-stone-600">Founder, GeoLayer · IIT Bombay</p>
+        <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[#5C6E80]">
+          <Led />
+          Founder, GeoLayer <span className="text-[#2BC6F0]">//</span> IIT Bombay
+        </p>
       </div>
     </footer>
   );
@@ -762,16 +889,20 @@ function Footer() {
 
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const motion = useMotionEnabled();
+  useRevealObserver();
   return (
     <div className="min-h-screen font-sans">
       <Navbar menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
-      <Hero />
+      <Hero motion={motion} />
+      <HazardRule />
       <Building />
       <About />
       <Experience />
       <Research />
-      <Projects />
+      <Projects motion={motion} />
       <Coursework />
+      <HazardRule />
       <Contact />
       <Footer />
     </div>
