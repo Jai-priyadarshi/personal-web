@@ -3,210 +3,120 @@
 @tailwind utilities;
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   REACTOR — design tokens
-   Shielded dark, Cherenkov blue (the glow off a reactor pool), hazard yellow
-   held back for genuine emphasis only, and a "clean room" pale for the lit
-   half of the split. Everything else derives from these six.
+   STUDIO — design tokens
+
+   Near-monochrome, warm. One accent, used sparingly. The portrait carries the
+   page; the system's job is to stay out of its way. Everything derives from
+   these seven values.
    ═══════════════════════════════════════════════════════════════════════════ */
 :root {
-  --void:      #05080D;   /* deepest shielding */
-  --core:      #080D15;   /* section ground */
-  --steel:     #0E1620;   /* raised surface */
-  --rod:       #1B2836;   /* borders / hairlines */
-  --cherenkov: #2BC6F0;   /* primary accent — the blue glow */
-  --flux:      #8CE2FF;   /* lighter blue, for type */
-  --hazard:    #F2C216;   /* warnings only */
-  --isotope:   #86E04B;   /* "online" status */
-  --cleanroom: #E6EDF3;   /* lit half of the split */
-  --dim:       #7D8FA1;   /* muted type */
+  --paper: #F5F3EF;   /* ground */
+  --sand:  #EAE6DE;   /* raised / alternate band */
+  --ink:   #121214;   /* type, and the inverted bands */
+  --slate: #6C6C74;   /* secondary type */
+  --line:  #DED9D0;   /* hairlines */
+  --clay:  #B8503A;   /* the single accent */
+  --clay-deep: #8C3428;
 }
 
-html { scroll-behavior: smooth; background: var(--void); }
+html { scroll-behavior: smooth; background: var(--paper); }
 
 body {
-  font-family: 'Inter', sans-serif;
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
   -webkit-font-smoothing: antialiased;
-  background: var(--void);
+  text-rendering: optimizeLegibility;
 }
 
-/* ---- Instrumentation -----------------------------------------------------
-   The vocabulary that makes this read as a control room rather than a dark
-   theme: hazard tape, status LEDs, containment brackets, scanlines. */
-
-/* Diagonal warning tape. Used as a section divider, never as decoration. */
-.hazard-rule {
-  height: 6px;
-  background-image: repeating-linear-gradient(
-    -45deg,
-    var(--hazard) 0 10px,
-    #0a0a0a 10px 20px
-  );
-  opacity: 0.85;
-}
-
-/* Small pulsing indicator — "this system is live". */
-.led {
-  width: 6px; height: 6px;
-  border-radius: 9999px;
-  background: var(--isotope);
-  box-shadow: 0 0 6px var(--isotope), 0 0 14px rgba(134, 224, 75, 0.5);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .led { animation: ledPulse 2.4s ease-in-out infinite; }
-  @keyframes ledPulse {
-    0%, 100% { opacity: 1;    transform: scale(1); }
-    50%      { opacity: 0.45; transform: scale(0.82); }
-  }
-}
-.led-cherenkov {
-  background: var(--cherenkov);
-  box-shadow: 0 0 6px var(--cherenkov), 0 0 14px rgba(43, 198, 240, 0.5);
-}
-
-/* Containment brackets — four corner ticks around a panel. */
-.brackets { position: relative; }
-.brackets::before,
-.brackets::after {
-  content: '';
-  position: absolute;
-  width: 14px; height: 14px;
-  border-color: var(--cherenkov);
-  opacity: 0.55;
-  pointer-events: none;
-}
-.brackets::before { top: -1px; left: -1px;  border-top: 1px solid; border-left: 1px solid; }
-.brackets::after  { bottom: -1px; right: -1px; border-bottom: 1px solid; border-right: 1px solid; }
-
-/* Cherenkov bloom on type. */
-.glow-cherenkov { text-shadow: 0 0 18px rgba(43, 198, 240, 0.55), 0 0 44px rgba(43, 198, 240, 0.22); }
-.glow-hazard    { text-shadow: 0 0 18px rgba(242, 194, 22, 0.45); }
-
-/* Faint CRT scanlines over the dark surfaces. Very low contrast on purpose —
-   it should register as texture, never as stripes. */
-.scanlines::after {
+/* Fine paper grain. At 3% it reads as tactility, never as noise. */
+.grain::before {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background-image: repeating-linear-gradient(
-    to bottom,
-    rgba(255, 255, 255, 0.022) 0 1px,
-    transparent 1px 3px
-  );
-  mix-blend-mode: overlay;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* Engineering grid, for section grounds that would otherwise read as flat black. */
-.reactor-grid {
-  background-image:
-    linear-gradient(rgba(43, 198, 240, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(43, 198, 240, 0.045) 1px, transparent 1px);
-  background-size: 64px 64px;
+/* Editorial link: the rule draws itself in from the left. */
+.link-rule {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 380ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.link-rule:hover { background-size: 100% 1px; }
+
+/* Display numerals for section indices — tabular so they align in a column. */
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* ---- Split portrait ------------------------------------------------------
+   Both halves are pre-processed onto the paper colour, so unlike the previous
+   build there is no edge feathering to do — only the bottom, where the
+   shoulders would otherwise end on a hard line. */
+.portrait-fade {
+  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
 }
 
-/* Slow rotation for the trefoil marks. */
+/* The crop is centred on the facial midline, so a flat 50% inset lands down
+   the bridge of the nose. */
+.clip-l { clip-path: inset(0 50% 0 0); }
+.clip-r { clip-path: inset(0 0 0 50%); }
+
+/* ---- Depth ---------------------------------------------------------------
+   usePointerVars publishes --px / --py on the hero (roughly -1..1). Layers
+   read those directly, so parallax runs on the compositor and React never
+   re-renders per frame. Defaults of 0 keep the page correct before — and
+   without — any JS. */
+
+/* Vertical only for the portrait and the wordmark: both are split on the seam,
+   and any horizontal drift would slide their split off it. Their sideways
+   response comes from the fold instead. */
+.par-face { transform: translate3d(0, calc(var(--py, 0) * -12px), 0); }
+.par-name { transform: translate3d(0, calc(var(--py, 0) *   6px), 0); }
+.par-copy { transform: translate3d(calc(var(--px, 0) * 13px), calc(var(--py, 0) * 8px), 0); }
+
+/* Each half hinges about the SHARED seam edge, so the planes turn without the
+   face ever coming apart. perspective() is inline because a masked ancestor
+   flattens 3D children. */
+.fold-l {
+  transform-origin: 100% 50%;
+  transform: perspective(1400px) rotateY(calc(var(--px, 0) * 2.4deg));
+}
+.fold-r {
+  transform-origin: 0% 50%;
+  transform: perspective(1400px) rotateY(calc(var(--px, 0) * -2.4deg));
+}
+
+/* ---- Motion --------------------------------------------------------------- */
 @media (prefers-reduced-motion: no-preference) {
-  .spin-slow { animation: spinSlow 24s linear infinite; }
-  @keyframes spinSlow { to { transform: rotate(360deg); } }
-}
-
-/* ---- Split-face hero ---------------------------------------------------- */
-
-/* The source photo has a light-grey studio backdrop (#d6d6d6–#e8e8e8) that would
-   otherwise read as a hard rectangle against the panels behind it. Feather all
-   four edges so the backdrop dissolves into whichever panel is behind it. */
-.hero-face-mask {
-  -webkit-mask-image:
-    linear-gradient(to right, transparent 0%, #000 21%, #000 79%, transparent 100%),
-    linear-gradient(to bottom, transparent 0%, #000 15%, #000 92%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to right, transparent 0%, #000 21%, #000 79%, transparent 100%),
-    linear-gradient(to bottom, transparent 0%, #000 15%, #000 92%, transparent 100%);
-  mask-composite: intersect;
-}
-
-/* Below lg the whole hero is dark, so the photo's light backdrop would glare as
-   a bright rectangle. Vignette it away so the head floats free. */
-@media (max-width: 1023px) {
-  .hero-face-mask {
-    -webkit-mask-image: radial-gradient(ellipse 66% 62% at 50% 45%, #000 38%, transparent 82%);
-    mask-image: radial-gradient(ellipse 66% 62% at 50% 45%, #000 38%, transparent 82%);
-    -webkit-mask-composite: source-over;
-    mask-composite: add;
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 800ms cubic-bezier(0.16, 1, 0.3, 1),
+                transform 800ms cubic-bezier(0.16, 1, 0.3, 1);
   }
-}
+  [data-reveal].is-in { opacity: 1; transform: none; }
 
-/* Exactly half the portrait — the crop is centred on the facial midline, so a
-   flat 50% inset lands down the bridge of the nose. */
-.hero-clip-left  { clip-path: inset(0 50% 0 0); }
-.hero-clip-right { clip-path: inset(0 0 0 50%); }
-
-@media (prefers-reduced-motion: no-preference) {
-  .hero-rise { animation: heroRise 900ms cubic-bezier(0.16, 1, 0.3, 1) both; }
-  @keyframes heroRise {
-    from { opacity: 0; transform: translateY(18px); }
+  .rise { animation: rise 1000ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(22px); }
     to   { opacity: 1; transform: none; }
   }
 }
 
-/* ---- Depth layer -------------------------------------------------------- */
-/* usePointerVars publishes --px / --py on the hero (roughly -1..1). Everything
-   below reads those, so the parallax runs on the compositor and React never
-   re-renders for it. Defaults of 0 mean the page is correct before any JS runs
-   and stays correct if it never does. */
-
-/* The face and the name plate are both split exactly on the seam, and the
-   backdrop panels behind them cannot move (translating a full-bleed panel would
-   expose a gap at the page edge). So these two get VERTICAL parallax only —
-   any horizontal drift would slide their split away from the panel seam and
-   break the one alignment the whole hero depends on. Their sideways response
-   to the cursor comes from the fold below instead. */
-.par-face { transform: translate3d(0, calc(var(--py, 0) * -10px), 0); }
-.par-name { transform: translate3d(0, calc(var(--py, 0) *   5px), 0); }
-
-/* The copy columns sit clear of the seam, so they can move on both axes. */
-.par-copy { transform: translate3d(calc(var(--px, 0) * 11px), calc(var(--py, 0) * 7px), 0); }
-
-/* The split as a fold in space rather than a flat graphic. Each half hinges
-   about the SHARED seam edge, so the two never separate while the planes turn.
-   perspective() is inline on the transform because the parent carries a mask,
-   and a masked ancestor flattens 3D children. */
-.fold-l {
-  transform-origin: 100% 50%;
-  transform: perspective(1300px) rotateY(calc(var(--px, 0) * 2.6deg));
-}
-.fold-r {
-  transform-origin: 0% 50%;
-  transform: perspective(1300px) rotateY(calc(var(--px, 0) * -2.6deg));
-}
-
-/* Scroll reveal. Hidden state only exists when motion is welcome, so a
-   reduced-motion visitor simply gets the finished page. */
-@media (prefers-reduced-motion: no-preference) {
-  [data-reveal] {
-    opacity: 0;
-    transform: translateY(16px);
-    transition: opacity 700ms cubic-bezier(0.16, 1, 0.3, 1),
-                transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  [data-reveal].is-in { opacity: 1; transform: none; }
-}
-
-/* Nothing above should animate for a visitor who asked it not to. */
 @media (prefers-reduced-motion: reduce) {
   .par-face, .par-copy, .par-name, .fold-l, .fold-r { transform: none !important; }
-  .hero-rise { animation: none !important; }
+  .rise { animation: none !important; }
 }
 
-/* ---- Chrome ------------------------------------------------------------- */
-::-webkit-scrollbar { width: 8px; }
-::-webkit-scrollbar-track { background: var(--void); }
-::-webkit-scrollbar-thumb {
-  background: var(--rod);
-  border-radius: 0;
-  border-left: 2px solid var(--cherenkov);
-}
-::-webkit-scrollbar-thumb:hover { background: #24374a; }
+/* ---- Chrome --------------------------------------------------------------- */
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: var(--paper); }
+::-webkit-scrollbar-thumb { background: #CFC9BE; border: 3px solid var(--paper); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: var(--slate); }
 
-::selection { background: rgba(43, 198, 240, 0.28); color: #fff; }
+::selection { background: var(--clay); color: #fff; }

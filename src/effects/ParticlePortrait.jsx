@@ -118,9 +118,10 @@ function buildPoints(img, cols = 240) {
       const k = (j * cols + i) * 4;
       const lum = 0.2126 * data[k] + 0.7152 * data[k + 1] + 0.0722 * data[k + 2];
 
-      // Keep the mid-tones. Below ~48 is hair, above ~205 is the studio
-      // backdrop — neither should become particles.
-      const tone = smooth(38, 84, lum) * (1 - smooth(172, 202, lum));
+      // Keep the mid-tones. Below ~25 is hair; the source has been levelled so
+      // its backdrop now sits at the paper value — anything above ~215 is
+      // background and must not become particles.
+      const tone = smooth(25, 78, lum) * (1 - smooth(184, 216, lum));
       if (tone < 0.05) continue;
 
       const v = (j + 0.5) / rows;
@@ -218,9 +219,9 @@ export default function ParticlePortrait({ src, enabled, className = '' }) {
       const uIntro = U('u_intro');
       const uAspect = U('u_aspect');
 
-      // Cherenkov: white-hot at the seam, cooling to reactor blue as it scatters
-      gl.uniform3f(U('u_near'), 0.85, 0.96, 1.00);
-      gl.uniform3f(U('u_far'), 0.17, 0.78, 0.94);
+      // Ink at the seam, warming to clay as the print dissolves outward.
+      gl.uniform3f(U('u_near'), 0.07, 0.07, 0.08);
+      gl.uniform3f(U('u_far'), 0.72, 0.31, 0.23);
 
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);  // premultiplied
